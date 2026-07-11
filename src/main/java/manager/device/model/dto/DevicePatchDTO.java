@@ -6,8 +6,6 @@ import manager.device.model.attributes.DeviceType;
 @Value
 public class DevicePatchDTO {
 
-    String gatewayName;
-
     DeviceType type;
 
     String name;
@@ -15,3 +13,4 @@ public class DevicePatchDTO {
     Integer port;
 
 }
+

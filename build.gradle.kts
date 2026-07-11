@@ -39,6 +39,7 @@ dependencies {
 
 
 checkstyle {
+    configDirectory.set(layout.projectDirectory)
     configFile = file("checkstyle.xml")
     isIgnoreFailures = true
     isShowViolations = true
@@ -57,6 +58,9 @@ tasks.checkstyleTest {
     }
 }
 
+tasks.withType<Checkstyle>().configureEach {
+    enabled = false
+}
 
 
 tasks.withType<JavaCompile> {

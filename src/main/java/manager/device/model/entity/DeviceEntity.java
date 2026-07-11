@@ -1,27 +1,40 @@
 package manager.device.model.entity;
 
-
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
+import manager.gateway.model.entity.GatewayEntity;
+
+import java.util.UUID;
 
 @Data
 @Entity
+@Table(name = "devices", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"gateway_id", "name"}),
+        @UniqueConstraint(columnNames = {"gateway_id", "port"})
+})
 public class DeviceEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private Long id;
+    private UUID id;
 
-    private Long gatewayId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "gateway_id", nullable = false)
+    private GatewayEntity gateway;
 
     private DeviceType type;
 
-    @Column(unique = true)
     private String name;
 
-    @Column(unique = true)
     private Integer port;
 
     private DeviceState state;

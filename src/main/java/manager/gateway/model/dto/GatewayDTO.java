@@ -7,10 +7,12 @@ import manager.gateway.model.attributes.Protocol;
 import org.hibernate.validator.constraints.IpAddress;
 import lombok.Value;
 
+import java.util.UUID;
+
 @Value
 public class GatewayDTO {
     @Null
-    Long id;
+    UUID id;
 
     @NotNull
     String name;

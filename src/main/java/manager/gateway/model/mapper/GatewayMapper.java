@@ -1,15 +1,16 @@
 package manager.gateway.model.mapper;
 
-import manager.gateway.model.dto.GatewayDTO;
-import manager.gateway.model.dto.GatewayPatchDTO;
-import manager.gateway.model.entity.GatewayEntity;
+import java.util.List;
+
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-import java.util.List;
+import manager.gateway.model.dto.GatewayDTO;
+import manager.gateway.model.dto.GatewayPatchDTO;
+import manager.gateway.model.entity.GatewayEntity;
 
 @Mapper(componentModel = "spring")
 public interface GatewayMapper {

@@ -1,19 +1,20 @@
 package manager.device.model.dto;
 
-
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Null;
 import lombok.Value;
 import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
 
+import java.util.UUID;
+
 @Value
 public class DeviceDTO {
     @Null
-    Long id;
+    UUID id;
 
-    @NotNull
-    String gatewayName;
+    @Null
+    UUID gatewayId;
 
     @NotNull
     DeviceType type;
@@ -26,6 +27,4 @@ public class DeviceDTO {
 
     @Null
     DeviceState state;
-
-
 }

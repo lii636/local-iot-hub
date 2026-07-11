@@ -1,0 +1,1258 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Smart Home Manager — Gateway & Device",
+    "description": "Integration tests for Gateway and Device CRUD APIs.\n\n**Prerequisites:** Spring Boot app running at `baseUrl` (default http://localhost:8080).\n\n**Run order:** Execute folders sequentially — Gateway first, then Device. Use Collection Runner with no parallel execution.\n\n**Zero-footprint:** Teardown requests at the end of the Device folder delete all created resources. Always run the full collection so teardown executes.\n\n**Known quirks:** Missing entities return 500 (GlobalExceptionHandler not implemented). Duplicate device name/port returns 500.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "gatewayId",
+      "value": ""
+    },
+    {
+      "key": "deviceId",
+      "value": ""
+    },
+    {
+      "key": "disposableGatewayId",
+      "value": ""
+    },
+    {
+      "key": "disposableDeviceId",
+      "value": ""
+    },
+    {
+      "key": "nonExistentId",
+      "value": "00000000-0000-0000-0000-000000000099"
+    },
+    {
+      "key": "primaryDeviceName",
+      "value": ""
+    },
+    {
+      "key": "primaryDevicePort",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Gateway",
+      "description": "Gateway CRUD and error scenarios. Starts with setup (creates primary test gateway).",
+      "item": [
+        {
+          "name": "Setup — Create Test Gateway",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('runId', Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('gatewayId', body.id);",
+                  "pm.test('Gateway id is UUID', function () {",
+                  "    pm.expect(body.id).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});",
+                  "pm.test('Gateway name matches runId', function () {",
+                  "    const runId = pm.collectionVariables.get('runId');",
+                  "    pm.expect(body.name).to.eql('test-gateway-' + runId);",
+                  "});",
+                  "pm.test('Gateway protocol is MEGA_D', function () {",
+                  "    pm.expect(body.protocol).to.eql('MEGA_D');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test-gateway-{{runId}}\",\n  \"ipAddress\": \"192.168.1.100\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"user:password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            }
+          }
+        },
+        {
+          "name": "List Gateways",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const gateways = pm.response.json();",
+                  "pm.test('Response is array', function () {",
+                  "    pm.expect(gateways).to.be.an('array');",
+                  "});",
+                  "pm.test('Primary gateway is in list', function () {",
+                  "    const gatewayId = pm.collectionVariables.get('gatewayId');",
+                  "    const found = gateways.some(g => g.id === gatewayId);",
+                  "    pm.expect(found).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            }
+          }
+        },
+        {
+          "name": "Get Gateway by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Gateway id matches', function () {",
+                  "    pm.expect(body.id).to.eql(pm.collectionVariables.get('gatewayId'));",
+                  "});",
+                  "pm.test('IP address is present', function () {",
+                  "    pm.expect(body.ipAddress).to.eql('192.168.1.100');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Gateway — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500 (no GlobalExceptionHandler yet)', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Gateway — Invalid IP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"bad-ip-gateway\",\n  \"ipAddress\": \"not-an-ip\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"user:password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            }
+          }
+        },
+        {
+          "name": "Create Gateway — Missing Required Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"incomplete-gateway\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            }
+          }
+        },
+        {
+          "name": "Update Gateway (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Gateway name updated', function () {",
+                  "    const runId = pm.collectionVariables.get('runId');",
+                  "    pm.expect(body.name).to.eql('test-gateway-updated-' + runId);",
+                  "});",
+                  "pm.test('IP address updated', function () {",
+                  "    pm.expect(body.ipAddress).to.eql('192.168.1.101');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test-gateway-updated-{{runId}}\",\n  \"ipAddress\": \"192.168.1.101\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"user:password-updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            }
+          }
+        },
+        {
+          "name": "Patch Gateway (PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Only patched field changed', function () {",
+                  "    const runId = pm.collectionVariables.get('runId');",
+                  "    pm.expect(body.name).to.eql('test-gateway-patched-' + runId);",
+                  "});",
+                  "pm.test('Unpatched IP preserved from PUT', function () {",
+                  "    pm.expect(body.ipAddress).to.eql('192.168.1.101');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test-gateway-patched-{{runId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Gateway — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ghost-gateway\",\n  \"ipAddress\": \"192.168.1.200\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"user:password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Patch Gateway — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ghost-patch\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Gateway — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Isolated — Create Disposable Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('disposableGatewayId', body.id);",
+                  "pm.test('Disposable gateway id saved', function () {",
+                  "    pm.expect(body.id).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"disposable-gateway-{{runId}}\",\n  \"ipAddress\": \"192.168.1.150\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"disposable:creds\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            }
+          }
+        },
+        {
+          "name": "Isolated — Delete Disposable Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{disposableGatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{disposableGatewayId}}"]
+            }
+          }
+        },
+        {
+          "name": "Isolated — Verify Gateway Deleted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500 (deleted gateway not found)', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{disposableGatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{disposableGatewayId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Device",
+      "description": "Device CRUD and error scenarios. Ends with teardown (deletes primary device and gateway).",
+      "item": [
+        {
+          "name": "Setup — Create Test Device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('deviceId', body.id);",
+                  "pm.collectionVariables.set('primaryDeviceName', body.name);",
+                  "pm.collectionVariables.set('primaryDevicePort', body.port.toString());",
+                  "pm.test('Device id is UUID', function () {",
+                  "    pm.expect(body.id).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});",
+                  "pm.test('Device state is UNKNOWN on create', function () {",
+                  "    pm.expect(body.state).to.eql('UNKNOWN');",
+                  "});",
+                  "pm.test('Device gatewayId matches primary gateway', function () {",
+                  "    pm.expect(body.gatewayId).to.eql(pm.collectionVariables.get('gatewayId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SIMPLE_LIGHT_SWITCH\",\n  \"name\": \"test-device-{{runId}}\",\n  \"port\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "List Devices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const devices = pm.response.json();",
+                  "pm.test('Response is array', function () {",
+                  "    pm.expect(devices).to.be.an('array');",
+                  "});",
+                  "pm.test('Primary device is in list', function () {",
+                  "    const deviceId = pm.collectionVariables.get('deviceId');",
+                  "    const found = devices.some(d => d.id === deviceId);",
+                  "    pm.expect(found).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Get Device by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Device id matches', function () {",
+                  "    pm.expect(body.id).to.eql(pm.collectionVariables.get('deviceId'));",
+                  "});",
+                  "pm.test('Device gatewayId matches', function () {",
+                  "    pm.expect(body.gatewayId).to.eql(pm.collectionVariables.get('gatewayId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{deviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Device — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "List Devices — Gateway Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{nonExistentId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{nonExistentId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Create Device — Gateway Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SIMPLE_LIGHT_SWITCH\",\n  \"name\": \"orphan-device\",\n  \"port\": 99\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{nonExistentId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{nonExistentId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Create Device — Missing Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"incomplete-device\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Create Device — Forbidden Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"00000000-0000-0000-0000-000000000001\",\n  \"gatewayId\": \"00000000-0000-0000-0000-000000000002\",\n  \"type\": \"SIMPLE_LIGHT_SWITCH\",\n  \"name\": \"forbidden-fields-device\",\n  \"port\": 50,\n  \"state\": \"ON\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Create Device — Duplicate Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500 (unique constraint)', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SIMPLE_LIGHT_SWITCH\",\n  \"name\": \"{{primaryDeviceName}}\",\n  \"port\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Create Device — Duplicate Port",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500 (unique constraint)', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"DIMMABLE_LIGHT_SWITCH\",\n  \"name\": \"duplicate-port-device\",\n  \"port\": {{primaryDevicePort}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Get Device — Wrong Gateway Scope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{nonExistentId}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{nonExistentId}}", "devices", "{{deviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Device (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Device type updated', function () {",
+                  "    pm.expect(body.type).to.eql('DIMMABLE_LIGHT_SWITCH');",
+                  "});",
+                  "pm.test('Device name updated', function () {",
+                  "    const runId = pm.collectionVariables.get('runId');",
+                  "    pm.expect(body.name).to.eql('test-device-updated-' + runId);",
+                  "});",
+                  "pm.collectionVariables.set('primaryDeviceName', body.name);",
+                  "pm.collectionVariables.set('primaryDevicePort', body.port.toString());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"DIMMABLE_LIGHT_SWITCH\",\n  \"name\": \"test-device-updated-{{runId}}\",\n  \"port\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{deviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Patch Device (PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Only patched field changed', function () {",
+                  "    const runId = pm.collectionVariables.get('runId');",
+                  "    pm.expect(body.name).to.eql('test-device-patched-' + runId);",
+                  "});",
+                  "pm.test('Unpatched type preserved from PUT', function () {",
+                  "    pm.expect(body.type).to.eql('DIMMABLE_LIGHT_SWITCH');",
+                  "});",
+                  "pm.collectionVariables.set('primaryDeviceName', body.name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test-device-patched-{{runId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{deviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Device — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SIMPLE_LIGHT_SWITCH\",\n  \"name\": \"ghost-device\",\n  \"port\": 88\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Patch Device — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ghost-patch-device\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Device — Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{nonExistentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{nonExistentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Isolated — Create Disposable Device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('disposableDeviceId', body.id);",
+                  "pm.test('Disposable device id saved', function () {",
+                  "    pm.expect(body.id).to.match(/^[0-9a-f-]{36}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SIMPLE_LIGHT_SWITCH\",\n  \"name\": \"disposable-device-{{runId}}\",\n  \"port\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            }
+          }
+        },
+        {
+          "name": "Isolated — Delete Disposable Device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{disposableDeviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{disposableDeviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Teardown — Delete Primary Device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{deviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Teardown — Delete Primary Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            }
+          }
+        },
+        {
+          "name": "Teardown — Verify Gateway Deleted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 500 (gateway not found after teardown)', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            }
+          }
+        },
+        {
+          "name": "Teardown — Verify No Test Gateways Remain",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const gateways = pm.response.json();",
+                  "const runId = pm.collectionVariables.get('runId');",
+                  "pm.test('No test gateways remain for this run', function () {",
+                  "    const testGateways = gateways.filter(g =>",
+                  "        g.name.includes('test-gateway-' + runId) ||",
+                  "        g.name.includes('test-gateway-updated-' + runId) ||",
+                  "        g.name.includes('test-gateway-patched-' + runId) ||",
+                  "        g.name.includes('disposable-gateway-' + runId)",
+                  "    );",
+                  "    pm.expect(testGateways).to.have.lengthOf(0);",
+                  "});",
+                  "pm.test('Primary gateway id not in list', function () {",
+                  "    const gatewayId = pm.collectionVariables.get('gatewayId');",
+                  "    const found = gateways.some(g => g.id === gatewayId);",
+                  "    pm.expect(found).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

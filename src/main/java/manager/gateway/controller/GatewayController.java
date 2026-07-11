@@ -1,10 +1,8 @@
 package manager.gateway.controller;
 
-import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import manager.gateway.model.dto.GatewayDTO;
-import manager.gateway.model.dto.GatewayPatchDTO;
-import manager.gateway.service.GatewayService;
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,7 +15,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import manager.gateway.model.dto.GatewayDTO;
+import manager.gateway.model.dto.GatewayPatchDTO;
+import manager.gateway.service.GatewayService;
 
 @RestController
 @RequestMapping("/gateways")
@@ -28,39 +31,43 @@ public class GatewayController {
 
     @GetMapping
     public ResponseEntity<List<GatewayDTO>> getAllGateways() {
-        List<GatewayDTO> gateways = gatewayService.getAllGateways();
+        List<GatewayDTO> gateways = gatewayService.findAll();
         return ResponseEntity.ok(gateways);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<GatewayDTO> getGatewayById(@PathVariable Long id) {
-        GatewayDTO gateway = gatewayService.getGatewayById(id);
+    public ResponseEntity<GatewayDTO> getGatewayById(@PathVariable UUID id)
+            throws EntityNotFoundException {
+        GatewayDTO gateway = gatewayService.getById(id);
         return ResponseEntity.ok(gateway);
     }
 
     @PostMapping
     public ResponseEntity<GatewayDTO> createGateway(@Valid @RequestBody GatewayDTO gatewayDTO) {
-        GatewayDTO created = gatewayService.createGateway(gatewayDTO);
+        GatewayDTO created = gatewayService.create(gatewayDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<GatewayDTO> updateGateway(@PathVariable Long id,
-                                                    @Valid @RequestBody GatewayDTO gatewayDTO) {
-        GatewayDTO updated = gatewayService.updateGateway(id, gatewayDTO);
+    public ResponseEntity<GatewayDTO> updateGateway(@PathVariable UUID id,
+                                                    @Valid @RequestBody GatewayDTO gatewayDTO)
+            throws EntityNotFoundException {
+        GatewayDTO updated = gatewayService.updateById(id, gatewayDTO);
         return ResponseEntity.ok(updated);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<GatewayDTO> patchGateway(@PathVariable Long id,
-                                                   @Valid @RequestBody GatewayPatchDTO gatewayPatchDTO) {
-        GatewayDTO patched = gatewayService.patchGateway(id, gatewayPatchDTO);
-        return ResponseEntity.ok(patched);
+    public ResponseEntity<GatewayDTO> patchGateway(@PathVariable UUID id,
+                                                   @Valid @RequestBody GatewayPatchDTO gatewayPatchDTO)
+            throws EntityNotFoundException {
+        GatewayDTO updated = gatewayService.partialUpdateById(id, gatewayPatchDTO);
+        return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGateway(@PathVariable Long id) {
-        gatewayService.deleteGateway(id);
+    public ResponseEntity<Void> deleteGateway(@PathVariable UUID id)
+            throws EntityNotFoundException {
+        gatewayService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }
