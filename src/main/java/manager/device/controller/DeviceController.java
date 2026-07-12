@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import manager.device.model.dto.DeviceDTO;
@@ -29,48 +28,48 @@ public class DeviceController {
 
     private final DeviceService deviceService;
 
+
     @GetMapping
-    public ResponseEntity<List<DeviceDTO>> findAll(@PathVariable UUID gatewayId)
-            throws EntityNotFoundException {
-        List<DeviceDTO> devices = deviceService.findAll(gatewayId);
-        return ResponseEntity.ok(devices);
+    public ResponseEntity<List<DeviceDTO>> findAll(@PathVariable UUID gatewayId) {
+        return ResponseEntity.ok(deviceService.findAll(gatewayId));
     }
+
 
     @GetMapping("/{deviceId}")
     public ResponseEntity<DeviceDTO> getById(@PathVariable UUID gatewayId,
-                                             @PathVariable UUID deviceId)
-            throws EntityNotFoundException {
+                                             @PathVariable UUID deviceId) {
         return ResponseEntity.ok(deviceService.getById(gatewayId, deviceId));
     }
 
+
     @PostMapping
     public ResponseEntity<DeviceDTO> create(@PathVariable UUID gatewayId,
-                                            @Valid @RequestBody DeviceDTO deviceDTO)
-            throws EntityNotFoundException {
+                                            @Valid @RequestBody DeviceDTO deviceDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(deviceService.create(gatewayId, deviceDTO));
     }
+
 
     @PutMapping("/{deviceId}")
     public ResponseEntity<DeviceDTO> update(@PathVariable UUID gatewayId,
                                             @PathVariable UUID deviceId,
-                                            @Valid @RequestBody DeviceDTO deviceDTO)
-            throws EntityNotFoundException {
+                                            @Valid @RequestBody DeviceDTO deviceDTO) {
         return ResponseEntity.ok(deviceService.updateById(gatewayId, deviceId, deviceDTO));
     }
+
 
     @PatchMapping("/{deviceId}")
     public ResponseEntity<DeviceDTO> patch(@PathVariable UUID gatewayId,
                                            @PathVariable UUID deviceId,
-                                           @Valid @RequestBody DevicePatchDTO devicePatchDTO)
-            throws EntityNotFoundException {
+                                           @Valid @RequestBody DevicePatchDTO devicePatchDTO) {
         return ResponseEntity.ok(deviceService.partialUpdateById(gatewayId, deviceId, devicePatchDTO));
     }
 
+    
     @DeleteMapping("/{deviceId}")
     public ResponseEntity<Void> delete(@PathVariable UUID gatewayId,
-                                       @PathVariable UUID deviceId)
-            throws EntityNotFoundException {
+                                       @PathVariable UUID deviceId) {
         deviceService.delete(gatewayId, deviceId);
         return ResponseEntity.noContent().build();
     }
+
 }

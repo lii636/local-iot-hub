@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "name": "Smart Home Manager — Gateway & Device",
-    "description": "Integration tests for Gateway and Device CRUD APIs.\n\n**Prerequisites:** Spring Boot app running at `baseUrl` (default http://localhost:8080).\n\n**Run order:** Execute folders sequentially — Gateway first, then Device. Use Collection Runner with no parallel execution.\n\n**Zero-footprint:** Teardown requests at the end of the Device folder delete all created resources. Always run the full collection so teardown executes.\n\n**Known quirks:** Missing entities return 500 (GlobalExceptionHandler not implemented). Duplicate device name/port returns 500.",
+    "description": "Integration tests for Gateway and Device CRUD APIs.\n\n**Prerequisites:** Spring Boot app running at `baseUrl` (default http://localhost:8080).\n\n**Run order:** Execute folders sequentially — Gateway first, then Device. Use Collection Runner with no parallel execution.\n\n**Zero-footprint:** Teardown requests at the end of the Device folder delete all created resources. Always run the full collection so teardown executes.\n\n**Error responses:** Handled by GlobalExceptionHandler as `ErrorResponseDTO` (`message`, `timestamp`). Not-found returns 404; validation errors return 400; duplicate device constraints return 500.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -41,6 +41,42 @@
     {
       "key": "primaryDevicePort",
       "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "assertErrorResponse = function (expectedStatus, messageIncludes) {",
+          "    pm.test('Status is ' + expectedStatus, function () {",
+          "        pm.response.to.have.status(expectedStatus);",
+          "    });",
+          "    pm.test('Error body matches ErrorResponseDTO', function () {",
+          "        const body = pm.response.json();",
+          "        pm.expect(body).to.have.property('message');",
+          "        pm.expect(body.message).to.be.a('string').and.not.empty;",
+          "        pm.expect(body).to.have.property('timestamp');",
+          "        if (messageIncludes) {",
+          "            pm.expect(body.message.toLowerCase()).to.include(messageIncludes.toLowerCase());",
+          "        }",
+          "    });",
+          "};",
+          "",
+          "assertNotFound = function () {",
+          "    assertErrorResponse(404, 'not found');",
+          "};",
+          "",
+          "assertValidationError = function () {",
+          "    assertErrorResponse(400);",
+          "};",
+          "",
+          "assertUnexpectedError = function () {",
+          "    assertErrorResponse(500, 'unexpected error');",
+          "};"
+        ]
+      }
     }
   ],
   "item": [
@@ -177,9 +213,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500 (no GlobalExceptionHandler yet)', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -202,9 +236,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});"
+                  "assertValidationError();"
                 ]
               }
             }
@@ -236,9 +268,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});"
+                  "assertValidationError();"
                 ]
               }
             }
@@ -354,9 +384,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -388,9 +416,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -422,9 +448,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -511,9 +535,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500 (deleted gateway not found)', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -655,9 +677,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -680,9 +700,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -705,9 +723,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -739,9 +755,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});"
+                  "assertValidationError();"
                 ]
               }
             }
@@ -773,9 +787,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});"
+                  "assertValidationError();"
                 ]
               }
             }
@@ -807,9 +819,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500 (unique constraint)', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertUnexpectedError();"
                 ]
               }
             }
@@ -841,9 +851,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500 (unique constraint)', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertUnexpectedError();"
                 ]
               }
             }
@@ -875,9 +883,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -987,9 +993,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -1021,9 +1025,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -1055,9 +1057,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
@@ -1194,9 +1194,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500 (gateway not found after teardown)', function () {",
-                  "    pm.response.to.have.status(500);",
-                  "});"
+                  "assertNotFound();"
                 ]
               }
             }
