@@ -16,5 +16,7 @@ public interface DeviceRepository extends JpaRepository<DeviceEntity, UUID> {
 
     Optional<DeviceEntity> findByIdAndGatewayId(UUID deviceId, UUID gatewayId);
 
+    Optional<DeviceEntity> findByName(String name);
+
     boolean existsByIdAndGatewayId(UUID deviceId, UUID gatewayId);
 }

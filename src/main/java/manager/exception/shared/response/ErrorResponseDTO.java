@@ -1,4 +1,4 @@
-package manager.exception.shared;
+package manager.exception.shared.response;
 
 import java.time.LocalDateTime;
 

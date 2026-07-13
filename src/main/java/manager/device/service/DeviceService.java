@@ -26,6 +26,7 @@ public class DeviceService {
     private final GatewayRepository gatewayRepository;
     private final DeviceMapper deviceMapper;
 
+
     public DeviceDTO create(UUID gatewayId, DeviceDTO deviceDTO) throws EntityNotFoundException {
         GatewayEntity gateway = getGateway(gatewayId);
         DeviceEntity entity = deviceMapper.toEntity(deviceDTO);
@@ -34,10 +35,12 @@ public class DeviceService {
         return deviceMapper.toDTO(deviceRepository.save(entity));
     }
 
+
     public List<DeviceDTO> findAll(UUID gatewayId) throws EntityNotFoundException {
         getGateway(gatewayId);
         return deviceMapper.toDtoList(deviceRepository.findAllByGatewayId(gatewayId));
     }
+
 
     public DeviceDTO getById(UUID gatewayId, UUID deviceId) throws EntityNotFoundException {
         DeviceEntity entity = deviceRepository.findByIdAndGatewayId(deviceId, gatewayId)
@@ -45,12 +48,20 @@ public class DeviceService {
         return deviceMapper.toDTO(entity);
     }
 
+
+    public DeviceEntity getEntityByName( String deviceName ) throws EntityNotFoundException {
+        return deviceRepository.findByName(deviceName)
+        .orElseThrow(() -> new EntityNotFoundException("Device not found with name: " + deviceName));
+    }
+
+
     public DeviceDTO updateById(UUID gatewayId, UUID deviceId, DeviceDTO deviceDTO) throws EntityNotFoundException {
         DeviceEntity entity = deviceRepository.findByIdAndGatewayId(deviceId, gatewayId)
                 .orElseThrow(() -> new EntityNotFoundException("Device not found with id: " + deviceId));
         deviceMapper.updateEntityFromDto(deviceDTO, entity);
         return deviceMapper.toDTO(deviceRepository.save(entity));
     }
+
 
     public DeviceDTO partialUpdateById(UUID gatewayId, UUID deviceId, DevicePatchDTO devicePatchDTO)
             throws EntityNotFoundException {
@@ -60,12 +71,14 @@ public class DeviceService {
         return deviceMapper.toDTO(deviceRepository.save(entity));
     }
 
+
     public void delete(UUID gatewayId, UUID deviceId) throws EntityNotFoundException {
         if (!deviceRepository.existsByIdAndGatewayId(deviceId, gatewayId)) {
             throw new EntityNotFoundException("Device not found with id: " + deviceId);
         }
         deviceRepository.deleteById(deviceId);
     }
+
 
     private GatewayEntity getGateway(UUID gatewayId) throws EntityNotFoundException {
         return gatewayRepository.findById(gatewayId)

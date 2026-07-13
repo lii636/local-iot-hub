@@ -13,10 +13,13 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import manager.exception.shared.response.ErrorResponseDTO;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+    // TODO categorize exceptions once there are 5+ classes
 
     private ResponseEntity<ErrorResponseDTO> warn(String message, HttpStatus status) {
         ErrorResponseDTO error = new ErrorResponseDTO(message);
