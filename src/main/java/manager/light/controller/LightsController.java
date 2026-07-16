@@ -11,7 +11,7 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import manager.control.model.cmd.SwitchCommand;
 import manager.control.model.cmd.mapper.SwitchCommandMapper;
-import manager.control.model.response.CommandResponseDTO;
+import manager.control.model.response.CommandResponse;
 import manager.control.service.DeviceControlService;
 import manager.light.model.dto.LightCommandDTO;
 
@@ -25,8 +25,8 @@ public class LightsController {
     private SwitchCommandMapper switchCommandMapper;
     private DeviceControlService deviceControlService;
 
-    @PostMapping("/{name}")
-    public CommandResponseDTO lightAction(@PathVariable String deviceName, @RequestBody @Valid LightCommandDTO lightCommandDTO) {
+    @PostMapping("/{deviceName}")
+    public CommandResponse lightAction(@PathVariable String deviceName, @RequestBody @Valid LightCommandDTO lightCommandDTO) {
         SwitchCommand cmd = switchCommandMapper.toCommand(lightCommandDTO.getSwitchAction(), lightCommandDTO.getBrightness());
         return deviceControlService.exec(deviceName, cmd);
     }

@@ -1,5 +1,7 @@
 package manager.control.encoder.cmd.megad.light;
 
+import org.springframework.stereotype.Component;
+
 import manager.control.encoder.cmd.CommandEncoder;
 import manager.control.encoder.key.EncoderKey;
 import manager.control.encoder.payload.EncodedCommand;
@@ -12,14 +14,13 @@ import manager.device.model.attributes.DeviceType;
 import manager.device.model.entity.DeviceEntity;
 import manager.gateway.model.attributes.Protocol;
 
+@Component
 public class MegaDSimpleLightEncoder implements CommandEncoder{
 
     @Override
     public EncoderKey key() {
         return new EncoderKey(Protocol.MEGA_D, DeviceType.SIMPLE_LIGHT);
     }
-
-
 
     @Override
     public EncodedCommand encode(DeviceEntity device, SwitchCommand cmd) {

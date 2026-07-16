@@ -1,3 +1,3 @@
 package manager.control.encoder.payload;
 
-public record MegaDCmdPayload(String cmd) implements EncodedCommand{}
+public record MegaDCmdPayload(String payload) implements EncodedCommand{}

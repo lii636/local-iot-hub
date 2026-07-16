@@ -1,0 +1,42 @@
+export type DeviceType = 'SIMPLE_LIGHT' | 'DIMMABLE_LIGHT';
+export type DeviceState = 'ON' | 'OFF' | 'UNKNOWN';
+export type SwitchAction = 'TURN_ON' | 'TURN_OFF' | 'TOGGLE';
+export type Protocol = 'MEGA_D';
+
+export interface GatewayDTO {
+  id: string | null;
+  name: string;
+  ipAddress: string;
+  protocol: Protocol;
+  credentials: string;
+}
+
+export interface DeviceDTO {
+  id: string | null;
+  gatewayId: string | null;
+  type: DeviceType;
+  name: string;
+  port: number;
+  state: DeviceState | null;
+}
+
+export interface DevicePatchDTO {
+  type?: DeviceType | null;
+  name?: string | null;
+  port?: number | null;
+}
+
+export interface LightCommandDTO {
+  switchAction: SwitchAction;
+  brightness?: number | null;
+}
+
+export interface CommandResponse {
+  statusCode: number;
+  body: string;
+}
+
+export interface ErrorResponse {
+  message: string;
+  timestamp: string;
+}

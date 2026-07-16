@@ -33,7 +33,7 @@ public class DeviceCapabilityValidator {
             case TurnOn(var level) -> {
                 if (level.isPresent() && !device.getType().isSupportsLevel()) {
                     throw new UnsupportedCommandException(
-                            "Device type " + device.getType() + " does not support brightness");
+                            "Device type " + device.getType() + " does not support level switch");
                 }
             }
             case TurnOff ignored -> { }

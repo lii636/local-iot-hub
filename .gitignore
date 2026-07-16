@@ -1,3 +1,4 @@
+/logs
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
@@ -41,3 +42,12 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Frontend ###
+web/node_modules/
+web/dist/
+src/main/resources/static/home/
+
+### Docker / secrets ###
+.env
+logs/

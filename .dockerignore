@@ -1,0 +1,15 @@
+.git
+.idea
+.history
+.gradle
+build
+web/node_modules
+web/dist
+src/main/resources/static/home
+logs
+.env
+*.iml
+*.iws
+*.ipr
+.DS_Store
+.vscode

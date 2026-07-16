@@ -1,0 +1,42 @@
+# ---- Frontend (React SPA) ----
+FROM node:22-alpine AS frontend
+WORKDIR /build/web
+
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+
+COPY web/ ./
+RUN npm run build
+
+# ---- Backend (Spring Boot JAR) ----
+# Official Gradle image avoids downloading the distribution at build time
+# (wrapper timeouts against services.gradle.org are common in Docker).
+FROM gradle:8.14-jdk21-alpine AS build
+WORKDIR /app
+
+COPY settings.gradle.kts build.gradle.kts checkstyle.xml ./
+COPY src ./src
+COPY --from=frontend /build/src/main/resources/static/home ./src/main/resources/static/home
+
+RUN gradle bootJar -PskipFrontend --no-daemon -x test
+
+# ---- Runtime ----
+FROM eclipse-temurin:21-jre-alpine AS runtime
+
+RUN apk add --no-cache curl \
+    && addgroup -S app \
+    && adduser -S app -G app
+
+WORKDIR /app
+
+COPY --from=build /app/build/libs/Smart-Home-Manager-1.0.jar app.jar
+RUN chown app:app app.jar
+
+USER app
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=5 \
+    CMD curl -fsS http://localhost:8080/actuator/health | grep -q '"status":"UP"' || exit 1
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
