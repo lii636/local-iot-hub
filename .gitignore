@@ -49,5 +49,6 @@ web/dist/
 src/main/resources/static/home/
 
 ### Docker / secrets ###
-.env
+.env*
+!.env.example
 logs/

@@ -5,16 +5,55 @@ import { listDevices } from '../api/devices';
 import { ApiError } from '../api/client';
 import type { DeviceDTO, GatewayDTO } from '../api/types';
 import { DeviceCard } from '../components/DeviceCard';
+import { useI18n } from '../i18n/I18nProvider';
 
 interface DeviceWithGateway {
   device: DeviceDTO;
   gateway: GatewayDTO;
 }
 
+const UNASSIGNED_KEY = '';
+
+function roomKey(device: DeviceDTO): string {
+  return device.room?.trim() ?? UNASSIGNED_KEY;
+}
+
+function groupByRoom(
+  items: DeviceWithGateway[],
+  unassignedLabel: string,
+): { key: string; title: string; items: DeviceWithGateway[] }[] {
+  const groups = new Map<string, DeviceWithGateway[]>();
+  for (const item of items) {
+    const key = roomKey(item.device);
+    const list = groups.get(key);
+    if (list) {
+      list.push(item);
+    } else {
+      groups.set(key, [item]);
+    }
+  }
+
+  const keys = [...groups.keys()].sort((a, b) => {
+    if (a === UNASSIGNED_KEY) return 1;
+    if (b === UNASSIGNED_KEY) return -1;
+    return a.localeCompare(b, undefined, { sensitivity: 'base' });
+  });
+
+  return keys.map((key) => ({
+    key,
+    title: key === UNASSIGNED_KEY ? unassignedLabel : key,
+    items: groups.get(key)!,
+  }));
+}
+
 export function HomePage() {
+  const { t } = useI18n();
   const [items, setItems] = useState<DeviceWithGateway[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [expandedRooms, setExpandedRooms] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -30,24 +69,35 @@ export function HomePage() {
       );
       setItems(nested.flat());
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load devices');
+      setError(
+        err instanceof ApiError ? err.message : t('errors.loadDevices'),
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  const roomGroups = groupByRoom(items, t('home.unassignedRoom'));
+
+  function toggleRoom(key: string) {
+    setExpandedRooms((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
   return (
     <section>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <h1 className="page-title">Home</h1>
-          <p className="page-subtitle">
-            Control lights across your gateways.
-          </p>
+          <h1 className="page-title">{t('home.title')}</h1>
+          <p className="page-subtitle">{t('home.subtitle')}</p>
         </div>
         <button
           type="button"
@@ -55,34 +105,65 @@ export function HomePage() {
           onClick={() => void load()}
           disabled={loading}
         >
-          Refresh
+          {t('home.refresh')}
         </button>
       </div>
 
       {error && <div className="alert alert--error">{error}</div>}
 
       {loading && (
-        <div className="alert alert--info">Loading devices…</div>
+        <div className="alert alert--info">{t('home.loading')}</div>
       )}
 
       {!loading && !error && items.length === 0 && (
         <div className="panel empty-state">
-          <p>No devices yet.</p>
+          <p>{t('home.emptyTitle')}</p>
           <p>
-            Go to <Link to="/admin">Admin</Link> to add a gateway and devices.
+            {t('home.emptyBodyBefore')}{' '}
+            <Link to="/admin">{t('nav.admin')}</Link>{' '}
+            {t('home.emptyBodyAfter')}
           </p>
         </div>
       )}
 
       {!loading && items.length > 0 && (
-        <div className="device-grid">
-          {items.map(({ device, gateway }) => (
-            <DeviceCard
-              key={device.id ?? `${gateway.id}-${device.name}`}
-              device={device}
-              gatewayName={gateway.name}
-            />
-          ))}
+        <div className="room-sections">
+          {roomGroups.map((group) => {
+            const sectionKey = group.key || 'unassigned';
+            const expanded = expandedRooms.has(sectionKey);
+            return (
+              <section key={sectionKey} className="room-section">
+                <button
+                  type="button"
+                  className="room-section__toggle"
+                  aria-expanded={expanded}
+                  onClick={() => toggleRoom(sectionKey)}
+                >
+                  <span
+                    className={`room-section__chevron${expanded ? ' room-section__chevron--open' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="room-section__title">{group.title}</span>
+                  <span className="room-section__count">
+                    {t('home.deviceCount', { count: group.items.length })}
+                  </span>
+                </button>
+                {expanded && (
+                  <div className="room-section__body">
+                    <div className="device-grid">
+                      {group.items.map(({ device, gateway }) => (
+                        <DeviceCard
+                          key={device.id ?? `${gateway.id}-${device.name}`}
+                          device={device}
+                          gatewayName={gateway.name}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
       )}
     </section>

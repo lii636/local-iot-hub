@@ -12,5 +12,7 @@ public class DevicePatchDTO {
 
     Integer port;
 
+    String room;
+
 }
 

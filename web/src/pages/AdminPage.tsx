@@ -9,8 +9,10 @@ import {
 import { ApiError } from '../api/client';
 import type { DeviceDTO, GatewayDTO } from '../api/types';
 import { DeviceForm, type DeviceFormValues } from '../components/DeviceForm';
+import { useI18n } from '../i18n/I18nProvider';
 
 export function AdminPage() {
+  const { t } = useI18n();
   const [gateways, setGateways] = useState<GatewayDTO[]>([]);
   const [selectedGatewayId, setSelectedGatewayId] = useState<string>('');
   const [devices, setDevices] = useState<DeviceDTO[]>([]);
@@ -36,27 +38,34 @@ export function AdminPage() {
         return list[0]?.id ?? '';
       });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load gateways');
+      setError(
+        err instanceof ApiError ? err.message : t('errors.loadGateways'),
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
-  const loadDevices = useCallback(async (gatewayId: string) => {
-    if (!gatewayId) {
-      setDevices([]);
-      return;
-    }
-    setDevicesLoading(true);
-    setError(null);
-    try {
-      setDevices(await listDevices(gatewayId));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load devices');
-    } finally {
-      setDevicesLoading(false);
-    }
-  }, []);
+  const loadDevices = useCallback(
+    async (gatewayId: string) => {
+      if (!gatewayId) {
+        setDevices([]);
+        return;
+      }
+      setDevicesLoading(true);
+      setError(null);
+      try {
+        setDevices(await listDevices(gatewayId));
+      } catch (err) {
+        setError(
+          err instanceof ApiError ? err.message : t('errors.loadDevices'),
+        );
+      } finally {
+        setDevicesLoading(false);
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     void loadGateways();
@@ -86,11 +95,13 @@ export function AdminPage() {
       setGwName('');
       setGwIp('');
       setGwCredentials('');
-      setNotice(`Gateway “${created.name}” created.`);
+      setNotice(t('admin.gatewayCreated', { name: created.name }));
       await loadGateways();
       if (created.id) setSelectedGatewayId(created.id);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to create gateway');
+      setError(
+        err instanceof ApiError ? err.message : t('errors.createGateway'),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +109,7 @@ export function AdminPage() {
 
   async function handleDeviceSubmit(values: DeviceFormValues) {
     if (!selectedGatewayId) {
-      setError('Select a gateway first.');
+      setError(t('errors.selectGateway'));
       return;
     }
     setSubmitting(true);
@@ -107,15 +118,15 @@ export function AdminPage() {
     try {
       if (editing?.id) {
         await updateDevice(selectedGatewayId, editing.id, values);
-        setNotice(`Device “${values.name}” updated.`);
+        setNotice(t('admin.deviceUpdated', { name: values.name }));
         setEditing(null);
       } else {
         await createDevice(selectedGatewayId, values);
-        setNotice(`Device “${values.name}” created.`);
+        setNotice(t('admin.deviceCreated', { name: values.name }));
       }
       await loadDevices(selectedGatewayId);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Device save failed');
+      setError(err instanceof ApiError ? err.message : t('errors.deviceSave'));
     } finally {
       setSubmitting(false);
     }
@@ -123,18 +134,22 @@ export function AdminPage() {
 
   async function handleDelete(device: DeviceDTO) {
     if (!selectedGatewayId || !device.id) return;
-    if (!window.confirm(`Delete device “${device.name}”?`)) return;
+    if (!window.confirm(t('admin.confirmDelete', { name: device.name }))) {
+      return;
+    }
 
     setSubmitting(true);
     setError(null);
     setNotice(null);
     try {
       await deleteDevice(selectedGatewayId, device.id);
-      setNotice(`Device “${device.name}” deleted.`);
+      setNotice(t('admin.deviceDeleted', { name: device.name }));
       if (editing?.id === device.id) setEditing(null);
       await loadDevices(selectedGatewayId);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Delete failed');
+      setError(
+        err instanceof ApiError ? err.message : t('errors.deleteFailed'),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -142,23 +157,21 @@ export function AdminPage() {
 
   return (
     <section>
-      <h1 className="page-title">Admin</h1>
-      <p className="page-subtitle">
-        Manage gateways and device CRUD for the selected gateway.
-      </p>
+      <h1 className="page-title">{t('admin.title')}</h1>
+      <p className="page-subtitle">{t('admin.subtitle')}</p>
 
       {error && <div className="alert alert--error">{error}</div>}
       {notice && <div className="alert alert--success">{notice}</div>}
 
       <div className="admin-layout">
         <div className="panel">
-          <h2 className="panel__title">Gateways</h2>
+          <h2 className="panel__title">{t('admin.gateways')}</h2>
           {loading ? (
-            <div className="alert alert--info">Loading gateways…</div>
+            <div className="alert alert--info">{t('admin.loadingGateways')}</div>
           ) : (
             <>
               <div className="field" style={{ marginBottom: '1rem' }}>
-                <label htmlFor="gateway-select">Active gateway</label>
+                <label htmlFor="gateway-select">{t('admin.activeGateway')}</label>
                 <select
                   id="gateway-select"
                   value={selectedGatewayId}
@@ -166,62 +179,65 @@ export function AdminPage() {
                   disabled={gateways.length === 0}
                 >
                   {gateways.length === 0 && (
-                    <option value="">No gateways</option>
+                    <option value="">{t('admin.noGateways')}</option>
                   )}
                   {gateways.map((gateway) => (
-                    <option key={gateway.id ?? gateway.name} value={gateway.id ?? ''}>
+                    <option
+                      key={gateway.id ?? gateway.name}
+                      value={gateway.id ?? ''}
+                    >
                       {gateway.name} ({gateway.ipAddress})
                     </option>
                   ))}
                 </select>
               </div>
 
-              <h3 className="panel__title">Add gateway</h3>
+              <h3 className="panel__title">{t('admin.addGateway')}</h3>
               <form className="stack" onSubmit={handleCreateGateway}>
                 <div className="field">
-                  <label htmlFor="gw-name">Name</label>
+                  <label htmlFor="gw-name">{t('admin.name')}</label>
                   <input
                     id="gw-name"
                     required
                     value={gwName}
                     onChange={(e) => setGwName(e.target.value)}
                     disabled={submitting}
-                    placeholder="Main controller"
+                    placeholder={t('admin.namePlaceholder')}
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="gw-ip">IP address</label>
+                  <label htmlFor="gw-ip">{t('admin.ipAddress')}</label>
                   <input
                     id="gw-ip"
                     required
                     value={gwIp}
                     onChange={(e) => setGwIp(e.target.value)}
                     disabled={submitting}
-                    placeholder="192.168.0.14"
+                    placeholder={t('admin.ipPlaceholder')}
                     pattern="^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$"
-                    title="IPv4 address"
+                    title={t('admin.ipv4Title')}
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="gw-credentials">Credentials</label>
+                  <label htmlFor="gw-credentials">{t('admin.credentials')}</label>
                   <input
                     id="gw-credentials"
                     required
                     value={gwCredentials}
                     onChange={(e) => setGwCredentials(e.target.value)}
                     disabled={submitting}
-                    placeholder="password"
+                    placeholder={t('admin.credentialsPlaceholder')}
                   />
                 </div>
                 <p className="device-card__meta" style={{ margin: 0 }}>
-                  Protocol: MEGA_D
+                  {t('admin.protocol')}
                 </p>
                 <button
                   type="submit"
                   className="btn btn--primary btn--block"
                   disabled={submitting}
                 >
-                  Create gateway
+                  {t('admin.createGateway')}
                 </button>
               </form>
             </>
@@ -230,11 +246,13 @@ export function AdminPage() {
 
         <div className="panel">
           <h2 className="panel__title">
-            {editing ? `Edit “${editing.name}”` : 'Add device'}
+            {editing
+              ? t('admin.editDevice', { name: editing.name })
+              : t('admin.addDevice')}
           </h2>
           {!selectedGatewayId ? (
             <div className="alert alert--info">
-              Create or select a gateway to manage devices.
+              {t('admin.selectGatewayFirst')}
             </div>
           ) : (
             <DeviceForm
@@ -247,27 +265,29 @@ export function AdminPage() {
         </div>
 
         <div className="panel panel--full">
-          <h2 className="panel__title">Devices</h2>
+          <h2 className="panel__title">{t('admin.devices')}</h2>
           {devicesLoading ? (
-            <div className="alert alert--info">Loading devices…</div>
+            <div className="alert alert--info">{t('admin.loadingDevices')}</div>
           ) : devices.length === 0 ? (
-            <div className="empty-state">No devices for this gateway.</div>
+            <div className="empty-state">{t('admin.noDevices')}</div>
           ) : (
             <div className="table-wrap">
               <table className="device-table">
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Port</th>
-                    <th>State</th>
-                    <th>Actions</th>
+                    <th>{t('admin.colName')}</th>
+                    <th>{t('admin.colRoom')}</th>
+                    <th>{t('admin.colType')}</th>
+                    <th>{t('admin.colPort')}</th>
+                    <th>{t('admin.colState')}</th>
+                    <th>{t('admin.colActions')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {devices.map((device) => (
                     <tr key={device.id ?? device.name}>
                       <td>{device.name}</td>
+                      <td>{device.room?.trim() ? device.room : '—'}</td>
                       <td>{device.type}</td>
                       <td>{device.port}</td>
                       <td>{device.state ?? 'UNKNOWN'}</td>
@@ -279,7 +299,7 @@ export function AdminPage() {
                             disabled={submitting}
                             onClick={() => setEditing(device)}
                           >
-                            Edit
+                            {t('admin.edit')}
                           </button>
                           <button
                             type="button"
@@ -287,7 +307,7 @@ export function AdminPage() {
                             disabled={submitting}
                             onClick={() => void handleDelete(device)}
                           >
-                            Delete
+                            {t('admin.delete')}
                           </button>
                         </div>
                       </td>

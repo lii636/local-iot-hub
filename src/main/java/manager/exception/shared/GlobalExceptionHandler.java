@@ -13,13 +13,15 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import manager.exception.model.InvalidDeviceCategoryException;
+import manager.exception.model.InvalidSwitchActionException;
+import manager.exception.model.UnsupportedCommandException;
+import manager.exception.model.UnsupportedConfigurationException;
 import manager.exception.shared.response.ErrorResponseDTO;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-
-    // TODO categorize exceptions once there are 5+ classes
 
     private ResponseEntity<ErrorResponseDTO> warn(String message, HttpStatus status) {
         ErrorResponseDTO error = new ErrorResponseDTO(message);
@@ -63,6 +65,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponseDTO> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         return warn("Invalid parameter value", HttpStatus.BAD_REQUEST);
+    }
+
+
+    @ExceptionHandler({
+            InvalidSwitchActionException.class,
+            InvalidDeviceCategoryException.class,
+            UnsupportedCommandException.class,
+            UnsupportedConfigurationException.class
+    })
+    public ResponseEntity<ErrorResponseDTO> handleDomainException(RuntimeException e) {
+        return warn(e, HttpStatus.BAD_REQUEST);
     }
 
 

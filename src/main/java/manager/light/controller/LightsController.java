@@ -1,6 +1,7 @@
 package manager.light.controller;
 
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,8 +27,8 @@ public class LightsController {
     private DeviceControlService deviceControlService;
 
     @PostMapping("/{deviceName}")
-    public CommandResponse lightAction(@PathVariable String deviceName, @RequestBody @Valid LightCommandDTO lightCommandDTO) {
+    public ResponseEntity<CommandResponse> lightAction(@PathVariable String deviceName, @RequestBody @Valid LightCommandDTO lightCommandDTO) {
         SwitchCommand cmd = switchCommandMapper.toCommand(lightCommandDTO.getSwitchAction(), lightCommandDTO.getBrightness());
-        return deviceControlService.exec(deviceName, cmd);
+        return ResponseEntity.ok(deviceControlService.exec(deviceName, cmd));
     }
 }

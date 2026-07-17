@@ -25,6 +25,8 @@ public class DeviceDTO {
     @NotNull
     Integer port;
 
+    String room;
+
     @Null
     DeviceState state;
 }

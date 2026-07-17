@@ -1,4 +1,38 @@
-:root {
+:root,
+[data-theme="dark"] {
+  --bg: #12151a;
+  --surface: #1a1f27;
+  --text: #e8eaed;
+  --text-muted: #9aa3ad;
+  --border: #2c3440;
+  --accent: #1f6f5b;
+  --accent-hover: #185a4a;
+  --danger: #b42318;
+  --danger-hover: #912018;
+  --on: #1f6f5b;
+  --off: #6b7280;
+  --unknown: #b45309;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --field-bg: #12151a;
+  --btn-on-accent: #ffffff;
+  --btn-secondary-hover: #242b35;
+  --alert-error-bg: #3b1a18;
+  --alert-error-border: #7a2e28;
+  --alert-success-bg: #143029;
+  --alert-success-border: #1f6f5b;
+  --alert-info-bg: #1e2430;
+  --badge-off-bg: #2c3440;
+  --badge-unknown-bg: #3b2e1a;
+  --nav-active-bg: color-mix(in srgb, var(--accent) 22%, transparent);
+  --nav-active-border: color-mix(in srgb, var(--accent) 40%, transparent);
+  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+  --radius: 10px;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --tap: 44px;
+  --max-width: 1100px;
+}
+
+[data-theme="light"] {
   --bg: #f0f2f5;
   --surface: #ffffff;
   --text: #1a1d23;
@@ -12,10 +46,19 @@
   --off: #6b7280;
   --unknown: #b45309;
   --shadow: 0 1px 3px rgba(26, 29, 35, 0.08);
-  --radius: 10px;
-  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
-  --tap: 44px;
-  --max-width: 1100px;
+  --field-bg: #ffffff;
+  --btn-on-accent: #ffffff;
+  --btn-secondary-hover: #e6e9ee;
+  --alert-error-bg: #fef3f2;
+  --alert-error-border: #fecdca;
+  --alert-success-bg: #ecfdf3;
+  --alert-success-border: #abe9c7;
+  --alert-info-bg: #f5f7fa;
+  --badge-off-bg: #eef0f3;
+  --badge-unknown-bg: #fff7ed;
+  --nav-active-bg: color-mix(in srgb, var(--accent) 12%, white);
+  --nav-active-border: color-mix(in srgb, var(--accent) 25%, white);
+  --focus-ring: color-mix(in srgb, var(--accent) 40%, white);
 }
 
 *,
@@ -26,6 +69,11 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
 }
 
 body {
@@ -54,6 +102,7 @@ button,
 input,
 select {
   font: inherit;
+  color: inherit;
 }
 
 button {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { DeviceDTO, SwitchAction } from '../api/types';
 import { sendLightCommand } from '../api/lights';
 import { ApiError } from '../api/client';
+import { useI18n } from '../i18n/I18nProvider';
 
 interface DeviceCardProps {
   device: DeviceDTO;
@@ -15,6 +16,7 @@ function stateBadgeClass(state: DeviceDTO['state']): string {
 }
 
 export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
+  const { t } = useI18n();
   const [brightness, setBrightness] = useState(100);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -32,9 +34,11 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
         action,
         isDimmable ? brightness : null,
       );
-      setMessage(`OK (${response.statusCode})`);
+      setMessage(t('device.okStatus', { statusCode: response.statusCode }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Command failed');
+      setError(
+        err instanceof ApiError ? err.message : t('errors.commandFailed'),
+      );
     } finally {
       setBusy(false);
     }
@@ -43,10 +47,13 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
   return (
     <article className="device-card">
       <div className="device-card__header">
-        <div>
-          <h3 className="device-card__name">{device.name}</h3>
+        <div className="device-card__heading">
+          <h3 className="device-card__name" title={device.name}>
+            {device.name}
+          </h3>
           <div className="device-card__meta">
-            {gatewayName} · {device.type.replace('_', ' ')} · port {device.port}
+            {gatewayName} · {device.type.replace('_', ' ')} ·{' '}
+            {t('device.port', { port: device.port })}
           </div>
         </div>
         <span className={stateBadgeClass(device.state)}>
@@ -54,29 +61,33 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
         </span>
       </div>
 
-      {isDimmable && (
-        <div className="field">
-          <label htmlFor={`brightness-${device.id}`}>Brightness</label>
-          <input
-            id={`brightness-${device.id}`}
-            type="number"
-            min={0}
-            max={100}
-            value={brightness}
-            onChange={(e) => setBrightness(Number(e.target.value))}
-            disabled={busy}
-          />
-        </div>
-      )}
+      <div className="device-card__brightness">
+        {isDimmable ? (
+          <div className="field">
+            <label htmlFor={`brightness-${device.id}`}>
+              {t('device.brightness')}
+            </label>
+            <input
+              id={`brightness-${device.id}`}
+              type="number"
+              min={0}
+              max={100}
+              value={brightness}
+              onChange={(e) => setBrightness(Number(e.target.value))}
+              disabled={busy}
+            />
+          </div>
+        ) : null}
+      </div>
 
-      <div className="row">
+      <div className="device-card__actions row">
         <button
           type="button"
           className="btn btn--primary"
           disabled={busy}
           onClick={() => run('TURN_ON')}
         >
-          On
+          {t('device.on')}
         </button>
         <button
           type="button"
@@ -84,7 +95,7 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
           disabled={busy}
           onClick={() => run('TURN_OFF')}
         >
-          Off
+          {t('device.off')}
         </button>
         <button
           type="button"
@@ -92,14 +103,16 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
           disabled={busy}
           onClick={() => run('TOGGLE')}
         >
-          Toggle
+          {t('device.toggle')}
         </button>
       </div>
 
-      {error && <div className="alert alert--error">{error}</div>}
-      {message && !error && (
-        <div className="alert alert--success">{message}</div>
-      )}
+      <div className="device-card__feedback">
+        {error && <div className="alert alert--error">{error}</div>}
+        {message && !error && (
+          <div className="alert alert--success">{message}</div>
+        )}
+      </div>
     </article>
   );
 }

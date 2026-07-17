@@ -7,7 +7,7 @@ export function listDevices(gatewayId: string): Promise<DeviceDTO[]> {
 
 export function createDevice(
   gatewayId: string,
-  device: Pick<DeviceDTO, 'type' | 'name' | 'port'>,
+  device: Pick<DeviceDTO, 'type' | 'name' | 'port' | 'room'>,
 ): Promise<DeviceDTO> {
   return apiFetch<DeviceDTO>(`/gateways/${gatewayId}/devices`, {
     method: 'POST',
@@ -16,6 +16,7 @@ export function createDevice(
       gatewayId: null,
       state: null,
       ...device,
+      room: device.room?.trim() ? device.room.trim() : null,
     }),
   });
 }
@@ -23,7 +24,7 @@ export function createDevice(
 export function updateDevice(
   gatewayId: string,
   deviceId: string,
-  device: Pick<DeviceDTO, 'type' | 'name' | 'port'>,
+  device: Pick<DeviceDTO, 'type' | 'name' | 'port' | 'room'>,
 ): Promise<DeviceDTO> {
   return apiFetch<DeviceDTO>(`/gateways/${gatewayId}/devices/${deviceId}`, {
     method: 'PUT',
@@ -32,6 +33,7 @@ export function updateDevice(
       gatewayId: null,
       state: null,
       ...device,
+      room: device.room?.trim() ? device.room.trim() : null,
     }),
   });
 }

@@ -17,6 +17,7 @@ export interface DeviceDTO {
   type: DeviceType;
   name: string;
   port: number;
+  room: string | null;
   state: DeviceState | null;
 }
 
@@ -24,6 +25,7 @@ export interface DevicePatchDTO {
   type?: DeviceType | null;
   name?: string | null;
   port?: number | null;
+  room?: string | null;
 }
 
 export interface LightCommandDTO {

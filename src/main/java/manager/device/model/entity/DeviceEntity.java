@@ -37,5 +37,7 @@ public class DeviceEntity {
 
     private Integer port;
 
+    private String room;
+
     private DeviceState state;
 }

@@ -1,0 +1,115 @@
+package manager.device.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.UUID;
+
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import jakarta.persistence.EntityNotFoundException;
+import manager.device.model.attributes.DeviceState;
+import manager.device.model.attributes.DeviceType;
+import manager.device.model.dto.DeviceDTO;
+import manager.device.service.DeviceService;
+import manager.exception.shared.GlobalExceptionHandler;
+
+@WebMvcTest(DeviceController.class)
+@Import(GlobalExceptionHandler.class)
+class DeviceControllerWebMvcTest {
+
+    private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
+    private static final UUID DEVICE_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private DeviceService deviceService;
+
+    @Test
+    void create_validBody_returns201() throws Exception {
+        DeviceDTO created = new DeviceDTO(
+                DEVICE_ID,
+                GATEWAY_ID,
+                DeviceType.SIMPLE_LIGHT,
+                "light",
+                11,
+                "room",
+                DeviceState.UNKNOWN);
+        when(deviceService.create(eq(GATEWAY_ID), any(DeviceDTO.class))).thenReturn(created);
+
+        mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "SIMPLE_LIGHT",
+                                  "name": "light",
+                                  "port": 1,
+                                  "room": "room"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(DEVICE_ID.toString()))
+                .andExpect(jsonPath("$.name").value("light"));
+    }
+
+    @Test
+    void create_withClientProvidedId_returns400() throws Exception {
+        mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "id": "22222222-2222-2222-2222-222222222222",
+                                  "type": "SIMPLE_LIGHT",
+                                  "name": "light",
+                                  "port": 1
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(Matchers.containsString("id")));
+    }
+
+    @Test
+    void create_missingName_returns400() throws Exception {
+        mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "SIMPLE_LIGHT",
+                                  "port": 1
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(Matchers.containsString("name")));
+    }
+
+    @Test
+    void getById_notFound_returns404() throws Exception {
+        when(deviceService.getById(GATEWAY_ID, DEVICE_ID))
+                .thenThrow(new EntityNotFoundException("Device not found with id: " + DEVICE_ID));
+
+        mockMvc.perform(get("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Device not found with id: " + DEVICE_ID));
+    }
+
+    @Test
+    void getById_invalidUuid_returns400() throws Exception {
+        mockMvc.perform(get("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, "not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid parameter value"));
+    }
+}
