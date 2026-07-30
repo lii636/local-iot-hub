@@ -8,5 +8,4 @@ public class ManagerApplication {
     public static void main(String[] args) {
         SpringApplication.run(ManagerApplication.class);
     }
-    // TODO GET /device-types
 }
