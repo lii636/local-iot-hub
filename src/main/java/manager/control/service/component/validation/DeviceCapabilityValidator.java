@@ -1,4 +1,4 @@
-package manager.control.service.component;
+package manager.control.service.component.validation;
 
 import org.springframework.stereotype.Component;
 
@@ -14,12 +14,10 @@ import manager.exception.model.UnsupportedCommandException;
 @Component
 public class DeviceCapabilityValidator {
 
-    // TODO layered validation in the future
-
-    public void validate(DeviceEntity device, SwitchCommand cmd, DeviceCategory category){
+    public void validate(DeviceEntity device, SwitchCommand cmd, DeviceCategory category) {
         validateCategory(device, category);
-        validateCapability(device,cmd);
-    }    
+        validateCapability(device, cmd);
+    }
 
     private void validateCategory(DeviceEntity device, DeviceCategory category) {
         if (device.getType().getCategory() != category) {

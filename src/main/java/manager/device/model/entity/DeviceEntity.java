@@ -45,7 +45,7 @@ public class DeviceEntity {
 
     private DeviceState state;
 
-    @OneToOne(mappedBy = "device", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "device", fetch = FetchType.LAZY, orphanRemoval = true)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private DeviceLevelEntity deviceLevel;

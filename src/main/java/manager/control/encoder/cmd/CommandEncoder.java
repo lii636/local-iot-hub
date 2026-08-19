@@ -8,5 +8,5 @@ import manager.device.model.entity.DeviceEntity;
 
 public interface CommandEncoder {
     EncoderKey key();
-    EncodedCommand encode(DeviceEntity device, SwitchCommand cmd); // TODO ocp?
+    EncodedCommand encode(DeviceEntity device, SwitchCommand cmd); 
 }

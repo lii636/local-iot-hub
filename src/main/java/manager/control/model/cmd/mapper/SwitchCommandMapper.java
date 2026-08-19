@@ -19,7 +19,6 @@ public class SwitchCommandMapper {
                 case TURN_ON -> new TurnOn(Optional.ofNullable(level));
                 case TURN_OFF -> new TurnOff();
                 case TOGGLE -> new Toggle();
-                default -> throw new InvalidSwitchActionException("Switch action is invalid: " + action);
             };
     }    
 

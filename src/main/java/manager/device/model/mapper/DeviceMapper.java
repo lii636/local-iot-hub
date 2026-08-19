@@ -15,10 +15,12 @@ import java.util.List;
 public interface DeviceMapper {
 
     @Mapping(target = "gatewayId", source = "gateway.id")
+    @Mapping(target = "level", source = "deviceLevel.level")
     DeviceDTO toDTO(DeviceEntity device);
 
     @Mapping(target = "gateway", ignore = true)
     @Mapping(target = "state", ignore = true)
+    @Mapping(target = "deviceLevel", ignore = true)
     DeviceEntity toEntity(DeviceDTO device);
 
     List<DeviceDTO> toDtoList(List<DeviceEntity> entities);
@@ -26,11 +28,13 @@ public interface DeviceMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "gateway", ignore = true)
     @Mapping(target = "state", ignore = true)
+    @Mapping(target = "deviceLevel", ignore = true)
     void updateEntityFromDto(DeviceDTO dto, @MappingTarget DeviceEntity entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "gateway", ignore = true)
     @Mapping(target = "state", ignore = true)
+    @Mapping(target = "deviceLevel", ignore = true)
     void updateEntityFromPatchDto(DevicePatchDTO dto, @MappingTarget DeviceEntity entity);
 }

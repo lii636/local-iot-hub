@@ -48,7 +48,8 @@ class DeviceControllerWebMvcTest {
                 "light",
                 11,
                 "room",
-                DeviceState.UNKNOWN);
+                DeviceState.UNKNOWN,
+                null);
         when(deviceService.create(eq(GATEWAY_ID), any(DeviceDTO.class))).thenReturn(created);
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)

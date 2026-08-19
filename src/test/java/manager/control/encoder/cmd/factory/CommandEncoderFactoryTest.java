@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import manager.control.encoder.cmd.megad.light.MegaDDimmableLightEncoder;
 import manager.control.encoder.cmd.megad.light.MegaDSimpleLightEncoder;
 import manager.control.encoder.payload.MegaDCmdPayload;
 import manager.control.model.cmd.Toggle;
@@ -38,12 +39,13 @@ class CommandEncoderFactoryTest {
     }
 
     @Test
-    void encode_dimmableWithoutEncoder_throws() {
-        CommandEncoderFactory factory = new CommandEncoderFactory(List.of(new MegaDSimpleLightEncoder()));
+    void encode_dimmable_delegatesToDimmableEncoder() {
+        CommandEncoderFactory factory = new CommandEncoderFactory(List.of(
+                new MegaDSimpleLightEncoder(),
+                new MegaDDimmableLightEncoder()));
         DeviceEntity device = TestFixtures.dimmableLight(7);
 
-        assertThatThrownBy(() -> factory.encode(device, new Toggle()))
-                .isInstanceOf(UnsupportedConfigurationException.class)
-                .hasMessageContaining("No encoder registered");
+        assertThat(factory.encode(device, new TurnOn(Optional.of(90))))
+                .isEqualTo(new MegaDCmdPayload("7:*90"));
     }
 }

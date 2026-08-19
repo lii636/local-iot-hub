@@ -16,7 +16,7 @@ import manager.control.encoder.cmd.factory.CommandEncoderFactory;
 import manager.control.encoder.payload.MegaDCmdPayload;
 import manager.control.model.cmd.TurnOn;
 import manager.control.model.response.CommandResponse;
-import manager.control.service.component.DeviceCapabilityValidator;
+import manager.control.service.component.validation.DeviceCommandValidator;
 import manager.device.model.attributes.DeviceCategory;
 import manager.device.model.entity.DeviceEntity;
 import manager.device.service.DeviceService;
@@ -26,22 +26,22 @@ import manager.support.TestFixtures;
 class DeviceControlServiceTest {
 
     private DeviceService deviceService;
+    private DeviceCommandValidator deviceCommandValidator;
     private CommandEncoderFactory commandEncoderFactory;
     private GatewayClientFactory gatewayClientFactory;
-    private DeviceCapabilityValidator deviceCapabilityValidator;
     private DeviceControlService service;
 
     @BeforeEach
     void setUp() {
         deviceService = mock(DeviceService.class);
+        deviceCommandValidator = mock(DeviceCommandValidator.class);
         commandEncoderFactory = mock(CommandEncoderFactory.class);
         gatewayClientFactory = mock(GatewayClientFactory.class);
-        deviceCapabilityValidator = mock(DeviceCapabilityValidator.class);
         service = new DeviceControlService(
                 deviceService,
+                deviceCommandValidator,
                 commandEncoderFactory,
-                gatewayClientFactory,
-                deviceCapabilityValidator);
+                gatewayClientFactory);
     }
 
     @Test
@@ -59,11 +59,11 @@ class DeviceControlServiceTest {
 
         InOrder order = inOrder(
                 deviceService,
-                deviceCapabilityValidator,
+                deviceCommandValidator,
                 commandEncoderFactory,
                 gatewayClientFactory);
         order.verify(deviceService).getEntityByName("light");
-        order.verify(deviceCapabilityValidator)
+        order.verify(deviceCommandValidator)
                 .validate(eq(device), eq(cmd), eq(DeviceCategory.LIGHT));
         order.verify(commandEncoderFactory).encode(device, cmd);
         order.verify(gatewayClientFactory).exec(device.getGateway(), encoded);

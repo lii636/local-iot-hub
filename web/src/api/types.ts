@@ -19,6 +19,7 @@ export interface DeviceDTO {
   port: number;
   room: string | null;
   state: DeviceState | null;
+  level?: number | null;
 }
 
 export interface DevicePatchDTO {

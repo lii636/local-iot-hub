@@ -29,4 +29,7 @@ public class DeviceDTO {
 
     @Null
     DeviceState state;
+
+    @Null
+    Integer level;
 }

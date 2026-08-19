@@ -15,9 +15,16 @@ function stateBadgeClass(state: DeviceDTO['state']): string {
   return 'badge badge--unknown';
 }
 
+function initialLevel(device: DeviceDTO): number {
+  if (device.level != null) {
+    return device.level;
+  }
+  return 255;
+}
+
 export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
   const { t } = useI18n();
-  const [brightness, setBrightness] = useState(100);
+  const [brightness, setBrightness] = useState(() => initialLevel(device));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,10 +36,12 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
     setError(null);
     setMessage(null);
     try {
+      const brightnessArg =
+        isDimmable && action === 'TURN_ON' ? brightness : null;
       const response = await sendLightCommand(
         device.name,
         action,
-        isDimmable ? brightness : null,
+        brightnessArg,
       );
       setMessage(t('device.okStatus', { statusCode: response.statusCode }));
     } catch (err) {
@@ -54,6 +63,9 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
           <div className="device-card__meta">
             {gatewayName} · {device.type.replace('_', ' ')} ·{' '}
             {t('device.port', { port: device.port })}
+            {isDimmable && device.level != null
+              ? ` · ${t('device.levelValue', { level: device.level })}`
+              : null}
           </div>
         </div>
         <span className={stateBadgeClass(device.state)}>
@@ -71,7 +83,7 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
               id={`brightness-${device.id}`}
               type="number"
               min={0}
-              max={100}
+              max={255}
               value={brightness}
               onChange={(e) => setBrightness(Number(e.target.value))}
               disabled={busy}
@@ -97,14 +109,16 @@ export function DeviceCard({ device, gatewayName }: DeviceCardProps) {
         >
           {t('device.off')}
         </button>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          disabled={busy}
-          onClick={() => run('TOGGLE')}
-        >
-          {t('device.toggle')}
-        </button>
+        {!isDimmable ? (
+          <button
+            type="button"
+            className="btn btn--ghost"
+            disabled={busy}
+            onClick={() => run('TOGGLE')}
+          >
+            {t('device.toggle')}
+          </button>
+        ) : null}
       </div>
 
       <div className="device-card__feedback">

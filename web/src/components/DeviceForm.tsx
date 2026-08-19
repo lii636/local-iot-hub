@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { DeviceDTO } from '../api/types';
+import type { DeviceDTO, DeviceType } from '../api/types';
 import { useI18n } from '../i18n/I18nProvider';
 
 export interface DeviceFormValues {
-  type: 'SIMPLE_LIGHT';
+  type: DeviceType;
   name: string;
   port: number;
   room: string;
@@ -35,7 +35,7 @@ export function DeviceForm({
   useEffect(() => {
     if (initial) {
       setValues({
-        type: 'SIMPLE_LIGHT',
+        type: initial.type,
         name: initial.name,
         port: initial.port,
         room: initial.room ?? '',
@@ -69,8 +69,19 @@ export function DeviceForm({
 
       <div className="field">
         <label htmlFor="device-type">{t('device.type')}</label>
-        <select id="device-type" value={values.type} disabled>
+        <select
+          id="device-type"
+          value={values.type}
+          onChange={(e) =>
+            setValues((v) => ({
+              ...v,
+              type: e.target.value as DeviceType,
+            }))
+          }
+          disabled={submitting}
+        >
           <option value="SIMPLE_LIGHT">{t('device.simpleLight')}</option>
+          <option value="DIMMABLE_LIGHT">{t('device.dimmableLight')}</option>
         </select>
       </div>
 

@@ -70,6 +70,10 @@ tasks.withType<JavaCompile> {
     options.compilerArgs.add("-Amapstruct.unmappedTargetPolicy=IGNORE")
 }
 
+tasks.withType<Test> {
+    useJUnitPlatform()
+}
+
 val webDir = layout.projectDirectory.dir("web")
 val skipFrontend = project.hasProperty("skipFrontend")
 val isWindows = System.getProperty("os.name").lowercase().contains("windows")

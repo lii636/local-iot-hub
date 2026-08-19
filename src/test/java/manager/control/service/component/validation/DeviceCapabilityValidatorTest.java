@@ -1,4 +1,4 @@
-package manager.control.service.component;
+package manager.control.service.component.validation;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
