@@ -290,7 +290,13 @@ export function AdminPage() {
                       <td>{device.room?.trim() ? device.room : '—'}</td>
                       <td>{device.type}</td>
                       <td>{device.port}</td>
-                      <td>{device.state ?? 'UNKNOWN'}</td>
+                      <td>
+                        {device.state === 'ON'
+                          ? t('device.stateOn')
+                          : device.state === 'OFF'
+                            ? t('device.stateOff')
+                            : t('device.stateUnknown')}
+                      </td>
                       <td>
                         <div className="actions">
                           <button

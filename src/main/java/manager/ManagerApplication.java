@@ -8,4 +8,5 @@ public class ManagerApplication {
     public static void main(String[] args) {
         SpringApplication.run(ManagerApplication.class);
     }
+    // TODO: simple lights don't need the state badge
 }

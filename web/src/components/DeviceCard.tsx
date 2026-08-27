@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import type { DeviceDTO } from '../api/types';
+import { useState, type CSSProperties } from 'react';
+import type { DeviceDTO, DeviceState } from '../api/types';
 import { sendLightCommand } from '../api/lights';
 import { ApiError } from '../api/client';
-import { useI18n } from '../i18n/I18nProvider';
+import { useI18n, type MessageKey } from '../i18n/I18nProvider';
 import { FlipSwitch } from './FlipSwitch';
 
 interface DeviceCardProps {
@@ -15,6 +15,12 @@ function stateBadgeClass(state: DeviceDTO['state']): string {
   if (state === 'ON') return 'badge badge--on';
   if (state === 'OFF') return 'badge badge--off';
   return 'badge badge--unknown';
+}
+
+function stateLabelKey(state: DeviceState | null | undefined): MessageKey {
+  if (state === 'ON') return 'device.stateOn';
+  if (state === 'OFF') return 'device.stateOff';
+  return 'device.stateUnknown';
 }
 
 function initialLevel(device: DeviceDTO): number {
@@ -40,7 +46,6 @@ export function DeviceCard({ device }: DeviceCardProps) {
     useState<BrightnessMode>('slider');
   const [on, setOn] = useState(() => initialOn(device));
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const isDimmable = device.type === 'DIMMABLE_LIGHT';
@@ -53,13 +58,8 @@ export function DeviceCard({ device }: DeviceCardProps) {
     setOn(nextOn);
     setBusy(true);
     setError(null);
-    setMessage(null);
     try {
-      const response = await sendLightCommand(
-        device.name,
-        nextOn ? 'TURN_ON' : 'TURN_OFF',
-      );
-      setMessage(t('device.okStatus', { statusCode: response.statusCode }));
+      await sendLightCommand(device.name, nextOn ? 'TURN_ON' : 'TURN_OFF');
     } catch (err) {
       setOn(previous);
       setError(
@@ -75,13 +75,12 @@ export function DeviceCard({ device }: DeviceCardProps) {
     setBrightness(level);
     setBusy(true);
     setError(null);
-    setMessage(null);
     try {
-      const response =
-        level === 0
-          ? await sendLightCommand(device.name, 'TURN_OFF')
-          : await sendLightCommand(device.name, 'TURN_ON', level);
-      setMessage(t('device.okStatus', { statusCode: response.statusCode }));
+      if (level === 0) {
+        await sendLightCommand(device.name, 'TURN_OFF');
+      } else {
+        await sendLightCommand(device.name, 'TURN_ON', level);
+      }
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : t('errors.commandFailed'),
@@ -92,22 +91,41 @@ export function DeviceCard({ device }: DeviceCardProps) {
   }
 
   return (
-    <article className="device-card">
+    <article
+      className={`device-card${isDimmable ? '' : ' device-card--simple'}`}
+    >
       <div className="device-card__header">
         <div className="device-card__heading">
           <h3 className="device-card__name" title={device.name}>
             {device.name}
           </h3>
-          <div className="device-card__meta">{typeLabel}</div>
+          <div className="device-card__meta">
+            {typeLabel}
+            <span className="device-card__meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className={stateBadgeClass(device.state)}>
+              {t(stateLabelKey(device.state))}
+            </span>
+          </div>
         </div>
-        <span className={stateBadgeClass(device.state)}>
-          {device.state ?? 'UNKNOWN'}
-        </span>
+        {!isDimmable && (
+          <FlipSwitch
+            on={on}
+            disabled={busy}
+            ariaLabel={device.name}
+            onChange={(next) => void runSimple(next)}
+          />
+        )}
       </div>
 
-      {isDimmable ? (
+      {isDimmable && (
         <div className="device-card__dimmer">
-          <div className="brightness-mode" role="group" aria-label={t('device.inputMode')}>
+          <div
+            className="brightness-mode"
+            role="group"
+            aria-label={t('device.inputMode')}
+          >
             <button
               type="button"
               className={`brightness-mode__btn${brightnessMode === 'slider' ? ' brightness-mode__btn--active' : ''}`}
@@ -127,10 +145,12 @@ export function DeviceCard({ device }: DeviceCardProps) {
           </div>
 
           <div className="field">
-            <label htmlFor={`brightness-${device.id}`}>
-              {t('device.brightness')}
+            <div className="device-card__level-row">
+              <label htmlFor={`brightness-${device.id}`}>
+                {t('device.brightness')}
+              </label>
               <span className="device-card__level-value">{brightness}</span>
-            </label>
+            </div>
             {brightnessMode === 'slider' ? (
               <input
                 id={`brightness-${device.id}`}
@@ -141,6 +161,11 @@ export function DeviceCard({ device }: DeviceCardProps) {
                 onChange={(e) => setBrightness(Number(e.target.value))}
                 disabled={busy}
                 className="brightness-slider"
+                style={
+                  {
+                    '--slider-progress': `${(brightness / 255) * 100}%`,
+                  } as CSSProperties
+                }
               />
             ) : (
               <input
@@ -149,7 +174,9 @@ export function DeviceCard({ device }: DeviceCardProps) {
                 min={0}
                 max={255}
                 value={brightness}
-                onChange={(e) => setBrightness(clampLevel(Number(e.target.value)))}
+                onChange={(e) =>
+                  setBrightness(clampLevel(Number(e.target.value)))
+                }
                 disabled={busy}
               />
             )}
@@ -164,23 +191,13 @@ export function DeviceCard({ device }: DeviceCardProps) {
             {t('device.apply')}
           </button>
         </div>
-      ) : (
-        <div className="device-card__actions">
-          <FlipSwitch
-            on={on}
-            disabled={busy}
-            ariaLabel={device.name}
-            onChange={(next) => void runSimple(next)}
-          />
-        </div>
       )}
 
-      <div className="device-card__feedback">
-        {error && <div className="alert alert--error">{error}</div>}
-        {message && !error && (
-          <div className="alert alert--success">{message}</div>
-        )}
-      </div>
+      {error && (
+        <div className="device-card__feedback">
+          <div className="alert alert--error">{error}</div>
+        </div>
+      )}
     </article>
   );
 }

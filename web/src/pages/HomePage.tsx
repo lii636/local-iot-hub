@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { listGateways } from '../api/gateways';
 import { listDevices } from '../api/devices';
 import { ApiError } from '../api/client';
-import type { DeviceDTO, GatewayDTO } from '../api/types';
+import type { DeviceDTO, DeviceType, GatewayDTO } from '../api/types';
 import { DeviceCard } from '../components/DeviceCard';
 import { useI18n } from '../i18n/I18nProvider';
 
@@ -12,7 +12,21 @@ interface DeviceWithGateway {
   gateway: GatewayDTO;
 }
 
+interface RoomGroup {
+  key: string;
+  title: string;
+  items: DeviceWithGateway[];
+}
+
+interface TypeSubsection {
+  type: DeviceType;
+  title: string;
+  items: DeviceWithGateway[];
+}
+
 const UNASSIGNED_KEY = '';
+
+const TYPE_ORDER: DeviceType[] = ['SIMPLE_LIGHT', 'DIMMABLE_LIGHT'];
 
 function roomKey(device: DeviceDTO): string {
   return device.room?.trim() ?? UNASSIGNED_KEY;
@@ -21,7 +35,7 @@ function roomKey(device: DeviceDTO): string {
 function groupByRoom(
   items: DeviceWithGateway[],
   unassignedLabel: string,
-): { key: string; title: string; items: DeviceWithGateway[] }[] {
+): RoomGroup[] {
   const groups = new Map<string, DeviceWithGateway[]>();
   for (const item of items) {
     const key = roomKey(item.device);
@@ -44,6 +58,17 @@ function groupByRoom(
     title: key === UNASSIGNED_KEY ? unassignedLabel : key,
     items: groups.get(key)!,
   }));
+}
+
+function groupByType(
+  items: DeviceWithGateway[],
+  typeLabel: (type: DeviceType) => string,
+): TypeSubsection[] {
+  return TYPE_ORDER.map((type) => ({
+    type,
+    title: typeLabel(type),
+    items: items.filter((item) => item.device.type === type),
+  })).filter((section) => section.items.length > 0);
 }
 
 export function HomePage() {
@@ -82,6 +107,12 @@ export function HomePage() {
   }, [load]);
 
   const roomGroups = groupByRoom(items, t('home.unassignedRoom'));
+
+  function typeLabel(type: DeviceType): string {
+    return type === 'DIMMABLE_LIGHT'
+      ? t('device.dimmableLight')
+      : t('device.simpleLight');
+  }
 
   function toggleRoom(key: string) {
     setExpandedRooms((prev) => {
@@ -131,6 +162,7 @@ export function HomePage() {
           {roomGroups.map((group) => {
             const sectionKey = group.key || 'unassigned';
             const expanded = expandedRooms.has(sectionKey);
+            const typeSections = groupByType(group.items, typeLabel);
             return (
               <section key={sectionKey} className="room-section">
                 <button
@@ -150,14 +182,26 @@ export function HomePage() {
                 </button>
                 {expanded && (
                   <div className="room-section__body">
-                    <div className="device-grid">
-                      {group.items.map(({ device, gateway }) => (
-                        <DeviceCard
-                          key={device.id ?? `${gateway.id}-${device.name}`}
-                          device={device}
-                        />
-                      ))}
-                    </div>
+                    {typeSections.map((typeSection) => (
+                      <div
+                        key={typeSection.type}
+                        className="device-type-section"
+                      >
+                        <h4 className="device-type-section__title">
+                          {typeSection.title}
+                        </h4>
+                        <div className="device-grid">
+                          {typeSection.items.map(({ device, gateway }) => (
+                            <DeviceCard
+                              key={
+                                device.id ?? `${gateway.id}-${device.name}`
+                              }
+                              device={device}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </section>
