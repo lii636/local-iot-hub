@@ -4,7 +4,6 @@ import org.springframework.stereotype.Component;
 
 import manager.control.encoder.key.EncoderKey;
 import manager.control.model.cmd.SwitchCommand;
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.control.service.component.validation.CommandValidator;
@@ -39,8 +38,6 @@ public class MegaDDimmableLightCommandValidator implements CommandValidator {
                 }
             }
             case TurnOff ignored -> { }
-            case Toggle ignored -> throw new UnsupportedCommandException(
-                    "Toggle is not supported for dimmable lights until device level is synced from hardware");
         }
     }
 }

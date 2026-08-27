@@ -155,7 +155,6 @@ export function HomePage() {
                         <DeviceCard
                           key={device.id ?? `${gateway.id}-${device.name}`}
                           device={device}
-                          gatewayName={gateway.name}
                         />
                       ))}
                     </div>

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 
 import manager.control.encoder.key.EncoderKey;
 import manager.control.encoder.payload.MegaDCmdPayload;
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.attributes.DeviceType;
@@ -36,18 +35,12 @@ class MegaDSimpleLightEncoderTest {
     @Test
     void encode_turnOff_usesPortZero() {
         assertThat(encoder.encode(device, new TurnOff()))
-                .isEqualTo(new MegaDCmdPayload("11:0"));
+                .isEqualTo(new MegaDCmdPayload("?cmd=1:0"));
     }
 
     @Test
     void encode_turnOn_usesPortOne() {
         assertThat(encoder.encode(device, new TurnOn(Optional.empty())))
-                .isEqualTo(new MegaDCmdPayload("1:1"));
-    }
-
-    @Test
-    void encode_toggle_usesPortTwo() {
-        assertThat(encoder.encode(device, new Toggle()))
-                .isEqualTo(new MegaDCmdPayload("1:2"));
+                .isEqualTo(new MegaDCmdPayload("?cmd=1:1"));
     }
 }

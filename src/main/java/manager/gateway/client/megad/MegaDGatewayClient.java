@@ -30,7 +30,7 @@ public class MegaDGatewayClient implements GatewayClient{
                     "MegaD client expects MegaDCmdPayload, got: " + encodedCommand.getClass());
         }
 
-        String url = "http://" + entity.getIpAddress()+"/"+entity.getCredentials()+"/?cmd="+megaDPayload.payload();
+        String url = "http://" + entity.getIpAddress()+"/"+entity.getCredentials()+"/"+megaDPayload.payload();
 
         return httpExecutor.get(url);
     }

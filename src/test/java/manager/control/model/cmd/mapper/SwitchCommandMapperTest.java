@@ -7,7 +7,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.control.model.cmd.attributes.SwitchAction;
@@ -40,15 +39,8 @@ class SwitchCommandMapperTest {
     }
 
     @Test
-    void toCommand_toggle() {
-        assertThat(mapper.toCommand(SwitchAction.TOGGLE, null))
-                .isEqualTo(new Toggle());
-    }
-
-    @Test
     void toAction_roundTrips() {
         assertThat(mapper.toAction(new TurnOn(Optional.of(10)))).isEqualTo(SwitchAction.TURN_ON);
         assertThat(mapper.toAction(new TurnOff())).isEqualTo(SwitchAction.TURN_OFF);
-        assertThat(mapper.toAction(new Toggle())).isEqualTo(SwitchAction.TOGGLE);
     }
 }

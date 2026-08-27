@@ -5,7 +5,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 import manager.control.model.cmd.SwitchCommand;
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.control.model.cmd.attributes.SwitchAction;
@@ -18,7 +17,6 @@ public class SwitchCommandMapper {
             switch (action){
                 case TURN_ON -> new TurnOn(Optional.ofNullable(level));
                 case TURN_OFF -> new TurnOff();
-                case TOGGLE -> new Toggle();
             };
     }    
 
@@ -26,7 +24,6 @@ public class SwitchCommandMapper {
         return switch (cmd) {
             case TurnOn ignored -> SwitchAction.TURN_ON;
             case TurnOff ignored -> SwitchAction.TURN_OFF;
-            case Toggle ignored -> SwitchAction.TOGGLE;
         };
     }
 }

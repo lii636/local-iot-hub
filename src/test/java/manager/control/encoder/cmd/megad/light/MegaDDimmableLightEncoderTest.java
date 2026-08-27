@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import manager.control.encoder.key.EncoderKey;
 import manager.control.encoder.payload.MegaDCmdPayload;
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.attributes.DeviceType;
@@ -35,15 +34,15 @@ class MegaDDimmableLightEncoderTest {
     }
 
     @Test
-    void encode_turnOnWithLevel_usesPortStarLevel() {
+    void encode_turnOnWithLevel_usesPtAndPwm() {
         assertThat(encoder.encode(device, new TurnOn(Optional.of(80))))
-                .isEqualTo(new MegaDCmdPayload("12:*80"));
+                .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=80"));
     }
 
     @Test
-    void encode_turnOff_usesPortStarZero() {
+    void encode_turnOff_usesPtAndPwmZero() {
         assertThat(encoder.encode(device, new TurnOff()))
-                .isEqualTo(new MegaDCmdPayload("12:*0"));
+                .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=0"));
     }
 
     @Test
@@ -51,12 +50,5 @@ class MegaDDimmableLightEncoderTest {
         assertThatThrownBy(() -> encoder.encode(device, new TurnOn(Optional.empty())))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("explicit level");
-    }
-
-    @Test
-    void encode_toggle_throws() {
-        assertThatThrownBy(() -> encoder.encode(device, new Toggle()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Toggle");
     }
 }

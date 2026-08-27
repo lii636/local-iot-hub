@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import manager.control.encoder.cmd.megad.light.MegaDDimmableLightEncoder;
 import manager.control.encoder.cmd.megad.light.MegaDSimpleLightEncoder;
 import manager.control.encoder.payload.MegaDCmdPayload;
-import manager.control.model.cmd.Toggle;
+import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.entity.DeviceEntity;
 import manager.exception.model.UnsupportedConfigurationException;
@@ -24,8 +24,8 @@ class CommandEncoderFactoryTest {
         CommandEncoderFactory factory = new CommandEncoderFactory(List.of(new MegaDSimpleLightEncoder()));
         DeviceEntity device = TestFixtures.simpleLight(7);
 
-        assertThat(factory.encode(device, new Toggle()))
-                .isEqualTo(new MegaDCmdPayload("7:2"));
+        assertThat(factory.encode(device, new TurnOff()))
+                .isEqualTo(new MegaDCmdPayload("?cmd=7:0"));
     }
 
     @Test
@@ -46,6 +46,6 @@ class CommandEncoderFactoryTest {
         DeviceEntity device = TestFixtures.dimmableLight(7);
 
         assertThat(factory.encode(device, new TurnOn(Optional.of(90))))
-                .isEqualTo(new MegaDCmdPayload("7:*90"));
+                .isEqualTo(new MegaDCmdPayload("?pt=7&pwm=90"));
     }
 }

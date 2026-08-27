@@ -3,7 +3,6 @@ package manager.control.service.component.validation;
 import org.springframework.stereotype.Component;
 
 import manager.control.model.cmd.SwitchCommand;
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.attributes.DeviceCategory;
@@ -35,7 +34,6 @@ public class DeviceCapabilityValidator {
                 }
             }
             case TurnOff ignored -> { }
-            case Toggle ignored -> { }
         }
     }
 }

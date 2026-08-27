@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -80,8 +81,11 @@ public class GlobalExceptionHandler {
 
 
     // 404
-    @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleNotFound(EntityNotFoundException e) {
+    @ExceptionHandler({
+            EntityNotFoundException.class,
+            NoResourceFoundException.class
+    })
+    public ResponseEntity<ErrorResponseDTO> handleNotFound(Exception e) {
         return warn(e, HttpStatus.NOT_FOUND);
     }
 

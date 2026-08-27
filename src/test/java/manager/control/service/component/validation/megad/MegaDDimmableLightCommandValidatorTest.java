@@ -8,7 +8,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.entity.DeviceEntity;
@@ -48,13 +47,6 @@ class MegaDDimmableLightCommandValidatorTest {
         assertThatThrownBy(() -> validator.validate(device, new TurnOn(Optional.empty())))
                 .isInstanceOf(UnsupportedCommandException.class)
                 .hasMessageContaining("without level");
-    }
-
-    @Test
-    void validate_toggle_throws() {
-        assertThatThrownBy(() -> validator.validate(device, new Toggle()))
-                .isInstanceOf(UnsupportedCommandException.class)
-                .hasMessageContaining("Toggle");
     }
 
     @Test

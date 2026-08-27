@@ -18,7 +18,7 @@ public class RestHttpClient implements HttpExecutor{
         .uri(url)
         .retrieve()
         .toEntity(String.class);
-
+        System.out.println(url);
         return new CommandResponse(response.getStatusCode().value(), response.getBody());
     }
     

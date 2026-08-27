@@ -8,7 +8,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.attributes.DeviceCategory;
@@ -29,8 +28,6 @@ class DeviceCapabilityValidatorTest {
     void validate_matchingCategory_allowsSwitchCommands() {
         DeviceEntity device = TestFixtures.simpleLight(1);
 
-        assertThatCode(() -> validator.validate(device, new Toggle(), DeviceCategory.LIGHT))
-                .doesNotThrowAnyException();
         assertThatCode(() -> validator.validate(device, new TurnOff(), DeviceCategory.LIGHT))
                 .doesNotThrowAnyException();
         assertThatCode(() -> validator.validate(device, new TurnOn(Optional.empty()), DeviceCategory.LIGHT))

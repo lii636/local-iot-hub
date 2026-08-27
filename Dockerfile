@@ -30,7 +30,8 @@ RUN apk add --no-cache curl \
 WORKDIR /app
 
 COPY --from=build /app/build/libs/Smart-Home-Manager-1.0.jar app.jar
-RUN chown app:app app.jar
+RUN mkdir -p /app/logs \
+    && chown app:app app.jar /app/logs
 
 USER app
 

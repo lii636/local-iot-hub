@@ -1,6 +1,6 @@
 export type DeviceType = 'SIMPLE_LIGHT' | 'DIMMABLE_LIGHT';
 export type DeviceState = 'ON' | 'OFF' | 'UNKNOWN';
-export type SwitchAction = 'TURN_ON' | 'TURN_OFF' | 'TOGGLE';
+export type SwitchAction = 'TURN_ON' | 'TURN_OFF';
 export type Protocol = 'MEGA_D';
 
 export interface GatewayDTO {

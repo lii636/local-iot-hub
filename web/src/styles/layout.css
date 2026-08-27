@@ -272,7 +272,7 @@
 .device-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.75rem;
+  gap: 0.35rem;
   align-items: stretch;
 }
 
@@ -389,12 +389,23 @@
   text-overflow: ellipsis;
 }
 
-.device-card__brightness {
-  min-height: 3.75rem;
+.device-card__dimmer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.device-card__level-value {
+  float: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 .device-card__actions {
   margin-top: auto;
+  display: flex;
+  align-items: center;
 }
 
 .device-card__feedback {
@@ -403,6 +414,105 @@
 
 .device-card__feedback:not(:empty) {
   min-height: 2.5rem;
+}
+
+.brightness-mode {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--field-bg);
+}
+
+.brightness-mode__btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  min-height: 2rem;
+}
+
+.brightness-mode__btn--active {
+  background: var(--accent);
+  color: var(--btn-on-accent);
+}
+
+.brightness-mode__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.brightness-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 1.5rem;
+  cursor: pointer;
+}
+
+.flip-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 4.75rem;
+  height: 2rem;
+  padding: 0.2rem;
+  border: none;
+  border-radius: 999px;
+  background: #9aa8b5;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.flip-switch--on {
+  background: var(--accent);
+}
+
+.flip-switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.flip-switch:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.flip-switch__knob {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.flip-switch--on .flip-switch__knob {
+  transform: translateX(2.75rem);
+}
+
+.flip-switch__label {
+  flex: 1;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  padding-left: 1.7rem;
+  user-select: none;
+}
+
+.flip-switch--on .flip-switch__label {
+  padding-left: 0;
+  padding-right: 1.7rem;
 }
 
 .badge {

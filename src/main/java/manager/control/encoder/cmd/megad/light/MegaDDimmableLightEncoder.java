@@ -7,7 +7,6 @@ import manager.control.encoder.key.EncoderKey;
 import manager.control.encoder.payload.EncodedCommand;
 import manager.control.encoder.payload.MegaDCmdPayload;
 import manager.control.model.cmd.SwitchCommand;
-import manager.control.model.cmd.Toggle;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.attributes.DeviceType;
@@ -26,11 +25,9 @@ public class MegaDDimmableLightEncoder implements CommandEncoder {
     public EncodedCommand encode(DeviceEntity device, SwitchCommand cmd) {
         int port = device.getPort();
         String payload = switch (cmd) {
-            case TurnOn(var level) -> port + ":*" + level.orElseThrow(() -> new IllegalArgumentException(
+            case TurnOn(var level) -> "?pt=" + port + "&pwm=" + level.orElseThrow(() -> new IllegalArgumentException(
                     "Dimmable encoder requires TurnOn with explicit level"));
-            case TurnOff ignored -> port + ":*0";
-            case Toggle ignored -> throw new IllegalArgumentException(
-                    "Dimmable encoder does not encode Toggle");
+            case TurnOff ignored -> "?pt=" + port + "&pwm=0";
         };
         return new MegaDCmdPayload(payload);
     }
