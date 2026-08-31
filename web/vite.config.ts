@@ -12,6 +12,7 @@ export default defineConfig({
     proxy: {
       '/gateways': 'http://localhost:8080',
       '/lights': 'http://localhost:8080',
+      '/state': 'http://localhost:8080',
     },
   },
 });

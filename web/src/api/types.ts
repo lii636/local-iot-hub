@@ -9,6 +9,7 @@ export interface GatewayDTO {
   ipAddress: string;
   protocol: Protocol;
   credentials: string;
+  stateUpdatesEnabled: boolean;
 }
 
 export interface DeviceDTO {
@@ -20,6 +21,7 @@ export interface DeviceDTO {
   room: string | null;
   state: DeviceState | null;
   level?: number | null;
+  lastNonZeroLevel?: number | null;
 }
 
 export interface DevicePatchDTO {

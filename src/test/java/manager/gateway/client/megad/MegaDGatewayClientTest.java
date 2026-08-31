@@ -34,7 +34,7 @@ class MegaDGatewayClientTest {
     @Test
     void exec_buildsMegaDUrlAndDelegates() {
         GatewayEntity gateway = TestFixtures.gateway("10.0.0.1", "sec");
-        MegaDCmdPayload payload = new MegaDCmdPayload("1:2");
+        MegaDCmdPayload payload = new MegaDCmdPayload("?cmd=1:2");
         CommandResponse expected = new CommandResponse(200, "OK");
         when(httpExecutor.get("http://10.0.0.1/sec/?cmd=1:2")).thenReturn(expected);
 

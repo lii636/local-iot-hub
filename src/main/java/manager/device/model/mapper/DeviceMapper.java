@@ -16,6 +16,7 @@ public interface DeviceMapper {
 
     @Mapping(target = "gatewayId", source = "gateway.id")
     @Mapping(target = "level", source = "deviceLevel.level")
+    @Mapping(target = "lastNonZeroLevel", source = "deviceLevel.lastNonZeroLevel")
     DeviceDTO toDTO(DeviceEntity device);
 
     @Mapping(target = "gateway", ignore = true)

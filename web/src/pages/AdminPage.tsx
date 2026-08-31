@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { createGateway, listGateways } from '../api/gateways';
+import { createGateway, listGateways, patchGateway } from '../api/gateways';
 import {
   createDevice,
   deleteDevice,
@@ -9,6 +9,7 @@ import {
 import { ApiError } from '../api/client';
 import type { DeviceDTO, GatewayDTO } from '../api/types';
 import { DeviceForm, type DeviceFormValues } from '../components/DeviceForm';
+import { FlipSwitch } from '../components/FlipSwitch';
 import { useI18n } from '../i18n/I18nProvider';
 
 export function AdminPage() {
@@ -91,6 +92,7 @@ export function AdminPage() {
         ipAddress: gwIp.trim(),
         protocol: 'MEGA_D',
         credentials: gwCredentials,
+        stateUpdatesEnabled: false,
       });
       setGwName('');
       setGwIp('');
@@ -101,6 +103,37 @@ export function AdminPage() {
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : t('errors.createGateway'),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleSyncToggle(next: boolean) {
+    if (!selectedGatewayId) return;
+    const previous = gateways;
+    setGateways((current) =>
+      current.map((gateway) =>
+        gateway.id === selectedGatewayId
+          ? { ...gateway, stateUpdatesEnabled: next }
+          : gateway,
+      ),
+    );
+    setSubmitting(true);
+    setError(null);
+    try {
+      const updated = await patchGateway(selectedGatewayId, {
+        stateUpdatesEnabled: next,
+      });
+      setGateways((current) =>
+        current.map((gateway) =>
+          gateway.id === updated.id ? updated : gateway,
+        ),
+      );
+    } catch (err) {
+      setGateways(previous);
+      setError(
+        err instanceof ApiError ? err.message : t('errors.updateGateway'),
       );
     } finally {
       setSubmitting(false);
@@ -191,6 +224,34 @@ export function AdminPage() {
                   ))}
                 </select>
               </div>
+              {selectedGatewayId && (
+                <div
+                  className="row"
+                  style={{
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <div>
+                    <div className="field" style={{ margin: 0 }}>
+                      <label>{t('admin.stateUpdates')}</label>
+                    </div>
+                    <p className="device-card__meta" style={{ margin: 0 }}>
+                      {t('admin.stateUpdatesHint')}
+                    </p>
+                  </div>
+                  <FlipSwitch
+                    on={
+                      gateways.find((gateway) => gateway.id === selectedGatewayId)
+                        ?.stateUpdatesEnabled ?? false
+                    }
+                    disabled={submitting}
+                    ariaLabel={t('admin.stateUpdates')}
+                    onChange={(next) => void handleSyncToggle(next)}
+                  />
+                </div>
+              )}
 
               <h3 className="panel__title">{t('admin.addGateway')}</h3>
               <form className="stack" onSubmit={handleCreateGateway}>

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -26,6 +27,7 @@ import jakarta.persistence.EntityNotFoundException;
 import manager.exception.shared.GlobalExceptionHandler;
 import manager.gateway.model.attributes.Protocol;
 import manager.gateway.model.dto.GatewayDTO;
+import manager.gateway.model.dto.GatewayPatchDTO;
 import manager.gateway.service.GatewayService;
 
 @WebMvcTest(GatewayController.class)
@@ -45,7 +47,8 @@ class GatewayControllerWebMvcTest {
                 "main",
                 "10.0.0.1",
                 Protocol.MEGA_D,
-                "sec");
+                "sec",
+                false);
         when(gatewayService.findAll()).thenReturn(List.of(dto));
 
         mockMvc.perform(get("/gateways"))
@@ -57,7 +60,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void getById_returnsOk() throws Exception {
         UUID id = UUID.fromString("11111111-1111-1111-1111-111111111111");
-        GatewayDTO dto = new GatewayDTO(id, "gateway", "10.0.0.1", Protocol.MEGA_D, "sec");
+        GatewayDTO dto = new GatewayDTO(id, "gateway", "10.0.0.1", Protocol.MEGA_D, "sec", false);
         when(gatewayService.getById(id)).thenReturn(dto);
 
         mockMvc.perform(get("/gateways/{id}", id))
@@ -84,7 +87,8 @@ class GatewayControllerWebMvcTest {
                 "main",
                 "10.0.0.1",
                 Protocol.MEGA_D,
-                "sec");
+                "sec",
+                false);
         when(gatewayService.create(any(GatewayDTO.class))).thenReturn(created);
 
         mockMvc.perform(post("/gateways")
@@ -139,6 +143,21 @@ class GatewayControllerWebMvcTest {
                         .content("{ not-json }"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Malformed request body"));
+    }
+
+    @Test
+    void patch_stateUpdatesEnabled_returnsOk() throws Exception {
+        UUID id = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        GatewayDTO updated = new GatewayDTO(id, "gateway", "10.0.0.1", Protocol.MEGA_D, "sec", true);
+        when(gatewayService.partialUpdateById(eq(id), any(GatewayPatchDTO.class))).thenReturn(updated);
+
+        mockMvc.perform(patch("/gateways/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "stateUpdatesEnabled": true }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stateUpdatesEnabled").value(true));
     }
 
     @Test

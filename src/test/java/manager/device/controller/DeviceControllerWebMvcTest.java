@@ -49,6 +49,7 @@ class DeviceControllerWebMvcTest {
                 11,
                 "room",
                 DeviceState.UNKNOWN,
+                null,
                 null);
         when(deviceService.create(eq(GATEWAY_ID), any(DeviceDTO.class))).thenReturn(created);
 
@@ -65,6 +66,26 @@ class DeviceControllerWebMvcTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(DEVICE_ID.toString()))
                 .andExpect(jsonPath("$.name").value("light"));
+    }
+
+    @Test
+    void getById_includesLastNonZeroLevel() throws Exception {
+        DeviceDTO dto = new DeviceDTO(
+                DEVICE_ID,
+                GATEWAY_ID,
+                DeviceType.DIMMABLE_LIGHT,
+                "dimmer",
+                12,
+                "room",
+                DeviceState.ON,
+                80,
+                80);
+        when(deviceService.getById(GATEWAY_ID, DEVICE_ID)).thenReturn(dto);
+
+        mockMvc.perform(get("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.level").value(80))
+                .andExpect(jsonPath("$.lastNonZeroLevel").value(80));
     }
 
     @Test

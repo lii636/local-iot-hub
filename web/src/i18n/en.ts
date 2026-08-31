@@ -60,17 +60,15 @@ export const en = {
     deviceCreated: 'Device “{name}” created.',
     deviceDeleted: 'Device “{name}” deleted.',
     confirmDelete: 'Delete device “{name}”?',
+    stateUpdates: 'Hardware sync',
+    stateUpdatesHint: 'Pull live ON/OFF and level from this gateway.',
   },
   device: {
     port: 'port {port}',
-    brightness: 'Level (0–255)',
+    brightness: 'Level (1–255)',
     levelValue: 'level {level}',
     on: 'On',
     off: 'Off',
-    apply: 'Apply',
-    inputMode: 'Brightness input mode',
-    sliderMode: 'Slider',
-    manualMode: 'Manual',
     simpleLight: 'Simple light',
     dimmableLight: 'Dimmable light',
     stateOn: 'On',
@@ -94,6 +92,7 @@ export const en = {
     deviceSave: 'Device save failed',
     deleteFailed: 'Delete failed',
     commandFailed: 'Command failed',
+    updateGateway: 'Failed to update gateway',
   },
 } as const;
 

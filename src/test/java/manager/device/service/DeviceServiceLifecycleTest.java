@@ -45,11 +45,11 @@ class DeviceServiceLifecycleTest {
         UUID gatewayId = TestFixtures.gateway().getId();
         GatewayEntity gateway = TestFixtures.gateway();
         DeviceDTO request = new DeviceDTO(
-                null, null, DeviceType.DIMMABLE_LIGHT, "dimmer", 2, "room", null, null);
+                null, null, DeviceType.DIMMABLE_LIGHT, "dimmer", 2, "room", null, null, null);
         DeviceEntity entity = TestFixtures.dimmableLight(2);
         DeviceDTO response = new DeviceDTO(
                 entity.getId(), gatewayId, DeviceType.DIMMABLE_LIGHT, "dimmer", 2, "room",
-                DeviceState.UNKNOWN, null);
+                DeviceState.UNKNOWN, null, null);
 
         when(gatewayRepository.findById(gatewayId)).thenReturn(Optional.of(gateway));
         when(deviceMapper.toEntity(request)).thenReturn(entity);
@@ -66,10 +66,10 @@ class DeviceServiceLifecycleTest {
         DeviceEntity entity = TestFixtures.dimmableLight(2);
         entity.setDeviceLevel(DeviceLevelEntity.forDevice(entity));
         DeviceDTO request = new DeviceDTO(
-                null, null, DeviceType.SIMPLE_LIGHT, "dimmer", 2, "room", null, null);
+                null, null, DeviceType.SIMPLE_LIGHT, "dimmer", 2, "room", null, null, null);
         DeviceDTO response = new DeviceDTO(
                 entity.getId(), gatewayId, DeviceType.SIMPLE_LIGHT, "dimmer", 2, "room",
-                DeviceState.UNKNOWN, null);
+                DeviceState.UNKNOWN, null, null);
 
         when(deviceRepository.findByIdAndGatewayId(entity.getId(), gatewayId)).thenReturn(Optional.of(entity));
         when(deviceRepository.save(entity)).thenReturn(entity);
@@ -92,7 +92,7 @@ class DeviceServiceLifecycleTest {
         DevicePatchDTO patch = new DevicePatchDTO(DeviceType.DIMMABLE_LIGHT, null, null, null);
         DeviceDTO response = new DeviceDTO(
                 entity.getId(), gatewayId, DeviceType.DIMMABLE_LIGHT, "light", 1, "room",
-                DeviceState.UNKNOWN, null);
+                DeviceState.UNKNOWN, null, null);
 
         when(deviceRepository.findByIdAndGatewayId(entity.getId(), gatewayId)).thenReturn(Optional.of(entity));
         when(deviceRepository.save(entity)).thenReturn(entity);

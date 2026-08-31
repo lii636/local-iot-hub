@@ -18,6 +18,20 @@ public class DeviceLevelService {
 
     private final DeviceLevelRepository deviceLevelRepository;
 
+    public DeviceLevelEntity applyLevel(DeviceEntity device, int pwm) {
+        DeviceLevelEntity entity = device.getDeviceLevel();
+        if (entity == null) {
+            entity = deviceLevelRepository.findById(device.getId())
+                    .orElseGet(() -> DeviceLevelEntity.forDevice(device));
+            device.setDeviceLevel(entity);
+        }
+        entity.setLevel(pwm);
+        if (pwm > 0) {
+            entity.setLastNonZeroLevel(pwm);
+        }
+        return deviceLevelRepository.save(entity);
+    }
+
     public DeviceLevelEntity create(DeviceEntity device) {
         DeviceLevelEntity level = DeviceLevelEntity.forDevice(device);
         device.setDeviceLevel(level);

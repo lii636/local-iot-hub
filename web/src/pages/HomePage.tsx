@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listGateways } from '../api/gateways';
 import { listDevices } from '../api/devices';
+import { refreshState } from '../api/state';
 import { ApiError } from '../api/client';
 import type { DeviceDTO, DeviceType, GatewayDTO } from '../api/types';
 import { DeviceCard } from '../components/DeviceCard';
@@ -73,6 +74,7 @@ function groupByType(
 
 export function HomePage() {
   const { t } = useI18n();
+  const [gateways, setGateways] = useState<GatewayDTO[]>([]);
   const [items, setItems] = useState<DeviceWithGateway[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -80,31 +82,69 @@ export function HomePage() {
     () => new Set(),
   );
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
-      const gateways = await listGateways();
+      const list = await listGateways();
+      setGateways(list);
       const nested = await Promise.all(
-        gateways.map(async (gateway) => {
+        list.map(async (gateway) => {
           if (!gateway.id) return [];
           const devices = await listDevices(gateway.id);
           return devices.map((device) => ({ device, gateway }));
         }),
       );
       setItems(nested.flat());
+      if (silent) setError(null);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : t('errors.loadDevices'),
       );
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [t]);
+
+  const syncThenLoad = useCallback(
+    async (force: boolean) => {
+      try {
+        await refreshState(force);
+      } catch (err) {
+        if (!(err instanceof ApiError && err.status === 400)) {
+          setError(
+            err instanceof ApiError ? err.message : t('errors.loadDevices'),
+          );
+          return;
+        }
+      }
+      await load(true);
+    },
+    [load, t],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const pullEnabled = gateways.some((gateway) => gateway.stateUpdatesEnabled);
+
+  useEffect(() => {
+    if (!pullEnabled) return undefined;
+    const tick = () => {
+      if (document.visibilityState === 'visible') {
+        void syncThenLoad(false);
+      }
+    };
+    const id = window.setInterval(tick, 10_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [pullEnabled, syncThenLoad]);
 
   const roomGroups = groupByRoom(items, t('home.unassignedRoom'));
 
@@ -197,6 +237,13 @@ export function HomePage() {
                                 device.id ?? `${gateway.id}-${device.name}`
                               }
                               device={device}
+                              onAfterCommand={
+                                gateway.stateUpdatesEnabled
+                                  ? () => {
+                                      void syncThenLoad(true);
+                                    }
+                                  : undefined
+                              }
                             />
                           ))}
                         </div>

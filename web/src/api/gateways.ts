@@ -13,3 +13,13 @@ export function createGateway(
     body: JSON.stringify({ ...gateway, id: null }),
   });
 }
+
+export function patchGateway(
+  id: string,
+  patch: Partial<Pick<GatewayDTO, 'name' | 'ipAddress' | 'protocol' | 'credentials' | 'stateUpdatesEnabled'>>,
+): Promise<GatewayDTO> {
+  return apiFetch<GatewayDTO>(`/gateways/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}

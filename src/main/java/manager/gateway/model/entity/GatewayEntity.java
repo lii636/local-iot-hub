@@ -27,4 +27,6 @@ public class GatewayEntity {
 
     private String credentials;
 
+    private boolean stateUpdatesEnabled = false;
+
 }

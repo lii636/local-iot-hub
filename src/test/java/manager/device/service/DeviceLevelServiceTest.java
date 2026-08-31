@@ -65,6 +65,36 @@ class DeviceLevelServiceTest {
     }
 
     @Test
+    void applyLevel_createsRowAndSetsLevel() {
+        DeviceEntity device = TestFixtures.dimmableLight(2);
+        when(deviceLevelRepository.findById(device.getId())).thenReturn(Optional.empty());
+        when(deviceLevelRepository.save(any(DeviceLevelEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        DeviceLevelEntity saved = service.applyLevel(device, 80);
+
+        assertThat(saved.getLevel()).isEqualTo(80);
+        assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
+        assertThat(device.getDeviceLevel()).isSameAs(saved);
+    }
+
+    @Test
+    void applyLevel_zeroDoesNotOverwriteLastNonZero() {
+        DeviceEntity device = TestFixtures.dimmableLight(2);
+        DeviceLevelEntity existing = DeviceLevelEntity.forDevice(device);
+        existing.setLevel(80);
+        existing.setLastNonZeroLevel(80);
+        device.setDeviceLevel(existing);
+        when(deviceLevelRepository.save(any(DeviceLevelEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        DeviceLevelEntity saved = service.applyLevel(device, 0);
+
+        assertThat(saved.getLevel()).isEqualTo(0);
+        assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
+    }
+
+    @Test
     void findByDeviceId_returnsOptional() {
         DeviceEntity device = TestFixtures.dimmableLight(2);
         DeviceLevelEntity level = DeviceLevelEntity.forDevice(device);

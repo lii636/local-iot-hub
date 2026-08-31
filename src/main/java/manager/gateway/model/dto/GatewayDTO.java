@@ -27,5 +27,6 @@ public class GatewayDTO {
     @NotNull
     String credentials;
 
+    Boolean stateUpdatesEnabled;
 
 }

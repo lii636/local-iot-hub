@@ -17,6 +17,7 @@ public interface GatewayMapper {
 
     GatewayDTO toDTO(GatewayEntity entity);
 
+    @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
     GatewayEntity toEntity(GatewayDTO dto);
 
     List<GatewayDTO> toDtoList(List<GatewayEntity> entities);

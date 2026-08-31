@@ -32,4 +32,7 @@ public class DeviceDTO {
 
     @Null
     Integer level;
+
+    @Null
+    Integer lastNonZeroLevel;
 }

@@ -26,7 +26,7 @@ class GatewayClientFactoryTest {
         when(megaDClient.protocol()).thenReturn(Protocol.MEGA_D);
 
         GatewayEntity gateway = TestFixtures.gateway();
-        MegaDCmdPayload payload = new MegaDCmdPayload("1:2");
+        MegaDCmdPayload payload = new MegaDCmdPayload("?cmd=1:2");
         CommandResponse expected = new CommandResponse(200, "OK");
         when(megaDClient.exec(gateway, payload)).thenReturn(expected);
 
