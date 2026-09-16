@@ -3,6 +3,7 @@ package manager.device.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,22 +17,26 @@ import org.mockito.ArgumentCaptor;
 import manager.device.model.entity.DeviceEntity;
 import manager.device.model.entity.DeviceLevelEntity;
 import manager.device.repository.DeviceLevelRepository;
+import manager.device.repository.DeviceRepository;
 import manager.support.TestFixtures;
 
 class DeviceLevelServiceTest {
 
     private DeviceLevelRepository deviceLevelRepository;
+    private DeviceRepository deviceRepository;
     private DeviceLevelService service;
 
     @BeforeEach
     void setUp() {
         deviceLevelRepository = org.mockito.Mockito.mock(DeviceLevelRepository.class);
-        service = new DeviceLevelService(deviceLevelRepository);
+        deviceRepository = org.mockito.Mockito.mock(DeviceRepository.class);
+        service = new DeviceLevelService(deviceLevelRepository, deviceRepository);
     }
 
     @Test
     void create_savesLevelRowWithoutDefaults() {
         DeviceEntity device = TestFixtures.dimmableLight(2);
+        when(deviceRepository.getReferenceById(device.getId())).thenReturn(device);
         when(deviceLevelRepository.save(any(DeviceLevelEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -68,6 +73,7 @@ class DeviceLevelServiceTest {
     void applyLevel_createsRowAndSetsLevel() {
         DeviceEntity device = TestFixtures.dimmableLight(2);
         when(deviceLevelRepository.findById(device.getId())).thenReturn(Optional.empty());
+        when(deviceRepository.getReferenceById(device.getId())).thenReturn(device);
         when(deviceLevelRepository.save(any(DeviceLevelEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -75,7 +81,25 @@ class DeviceLevelServiceTest {
 
         assertThat(saved.getLevel()).isEqualTo(80);
         assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
+        assertThat(saved.isNew()).isTrue();
         assertThat(device.getDeviceLevel()).isSameAs(saved);
+        verify(deviceLevelRepository).save(saved);
+    }
+
+    @Test
+    void applyLevel_existingRow_mutatesWithoutSave() {
+        DeviceEntity device = TestFixtures.dimmableLight(2);
+        DeviceLevelEntity existing = DeviceLevelEntity.forDevice(device);
+        existing.setLevel(10);
+        existing.setLastNonZeroLevel(10);
+        device.setDeviceLevel(existing);
+        when(deviceLevelRepository.findById(device.getId())).thenReturn(Optional.of(existing));
+
+        DeviceLevelEntity saved = service.applyLevel(device, 80);
+
+        assertThat(saved.getLevel()).isEqualTo(80);
+        assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
+        verify(deviceLevelRepository, never()).save(any());
     }
 
     @Test
@@ -85,13 +109,13 @@ class DeviceLevelServiceTest {
         existing.setLevel(80);
         existing.setLastNonZeroLevel(80);
         device.setDeviceLevel(existing);
-        when(deviceLevelRepository.save(any(DeviceLevelEntity.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(deviceLevelRepository.findById(device.getId())).thenReturn(Optional.of(existing));
 
         DeviceLevelEntity saved = service.applyLevel(device, 0);
 
         assertThat(saved.getLevel()).isEqualTo(0);
         assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
+        verify(deviceLevelRepository, never()).save(any());
     }
 
     @Test

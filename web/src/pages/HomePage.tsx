@@ -113,14 +113,26 @@ export function HomePage() {
       try {
         await refreshState(force);
       } catch (err) {
-        if (!(err instanceof ApiError && err.status === 400)) {
-          setError(
-            err instanceof ApiError ? err.message : t('errors.loadDevices'),
-          );
+        setError(
+          err instanceof ApiError ? err.message : t('errors.loadDevices'),
+        );
+        return;
+      }
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt > 0) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+        try {
+          await load(true);
           return;
+        } catch (err) {
+          if (attempt === 2) {
+            setError(
+              err instanceof ApiError ? err.message : t('errors.loadDevices'),
+            );
+          }
         }
       }
-      await load(true);
     },
     [load, t],
   );

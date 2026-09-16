@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import manager.device.model.entity.DeviceEntity;
 import manager.device.model.entity.DeviceLevelEntity;
 import manager.device.repository.DeviceLevelRepository;
+import manager.device.repository.DeviceRepository;
 
 @Service
 @AllArgsConstructor
@@ -17,23 +18,19 @@ import manager.device.repository.DeviceLevelRepository;
 public class DeviceLevelService {
 
     private final DeviceLevelRepository deviceLevelRepository;
+    private final DeviceRepository deviceRepository;
 
     public DeviceLevelEntity applyLevel(DeviceEntity device, int pwm) {
-        DeviceLevelEntity entity = device.getDeviceLevel();
-        if (entity == null) {
-            entity = deviceLevelRepository.findById(device.getId())
-                    .orElseGet(() -> DeviceLevelEntity.forDevice(device));
-            device.setDeviceLevel(entity);
-        }
-        entity.setLevel(pwm);
-        if (pwm > 0) {
-            entity.setLastNonZeroLevel(pwm);
-        }
-        return deviceLevelRepository.save(entity);
+        return deviceLevelRepository.findById(device.getId())
+                .map(existing -> {
+                    applyPwm(existing, pwm);
+                    return existing;
+                })
+                .orElseGet(() -> persistNew(device, pwm));
     }
 
     public DeviceLevelEntity create(DeviceEntity device) {
-        DeviceLevelEntity level = DeviceLevelEntity.forDevice(device);
+        DeviceLevelEntity level = DeviceLevelEntity.forDevice(managedDevice(device));
         device.setDeviceLevel(level);
         return deviceLevelRepository.save(level);
     }
@@ -52,5 +49,23 @@ public class DeviceLevelService {
         return deviceLevelRepository.findById(deviceId)
                 .orElseThrow(() -> new IllegalStateException(
                         "Missing device_level row for device: " + deviceId));
+    }
+
+    private DeviceLevelEntity persistNew(DeviceEntity device, int pwm) {
+        DeviceLevelEntity entity = DeviceLevelEntity.forDevice(managedDevice(device));
+        applyPwm(entity, pwm);
+        device.setDeviceLevel(entity);
+        return deviceLevelRepository.save(entity);
+    }
+
+    private DeviceEntity managedDevice(DeviceEntity device) {
+        return deviceRepository.getReferenceById(device.getId());
+    }
+
+    private static void applyPwm(DeviceLevelEntity entity, int pwm) {
+        entity.setLevel(pwm);
+        if (pwm > 0) {
+            entity.setLastNonZeroLevel(pwm);
+        }
     }
 }

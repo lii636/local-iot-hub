@@ -1,0 +1,67 @@
+# Deploy the Swarm stack to the Ubuntu manager.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   SWARM_HOST        manager hostname or IP
+#   SWARM_USER        SSH user (e.g. ubuntu)
+#   SSH_PRIVATE_KEY   private key for that user
+#
+# Optional:
+#   STACK_DIR         git checkout on the manager (default: $HOME/Smart-Home-Manager-Dev)
+#
+# The manager must already have: docker (swarm init), git clone of this repo, and .env.
+# If secrets are missing the job succeeds as a skip so CI stays green.
+
+name: Deploy Swarm
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - docker-stack.yml
+      - deploy/**
+      - scripts/**
+      - .github/workflows/deploy.yml
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Swarm secrets
+        id: check
+        env:
+          SWARM_HOST: ${{ secrets.SWARM_HOST }}
+          SWARM_USER: ${{ secrets.SWARM_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SWARM_HOST" ] || [ -z "$SWARM_USER" ] || [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Swarm secrets not configured; skipping deploy."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
+
+      - name: Deploy stack over SSH
+        if: steps.check.outputs.skip != 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_IMAGE: ghcr.io/lii636/smart-home-manager-dev:${{ github.sha }}
+          STACK_DIR: ${{ secrets.STACK_DIR }}
+        with:
+          host: ${{ secrets.SWARM_HOST }}
+          username: ${{ secrets.SWARM_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: GHCR_USER,GHCR_TOKEN,APP_IMAGE,STACK_DIR
+          script: |
+            set -euo pipefail
+            DIR="${STACK_DIR:-${HOME}/Smart-Home-Manager-Dev}"
+            cd "${DIR}"
+            git pull --ff-only
+            echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin
+            export APP_IMAGE
+            ./scripts/deploy-stack.sh

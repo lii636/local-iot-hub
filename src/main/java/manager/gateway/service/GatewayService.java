@@ -28,6 +28,11 @@ public class GatewayService {
     }
 
 
+    public List<GatewayEntity> findWithStateUpdatesEnabled() {
+        return gatewayRepository.findAllByStateUpdatesEnabledTrue();
+    }
+
+
     public GatewayDTO getById(UUID id) throws EntityNotFoundException {
         return gatewayMapper.toDTO(getGatewayById(id));
     }

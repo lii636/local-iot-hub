@@ -1,4 +1,4 @@
-package manager.device.service;
+package manager.device.refresh;
 
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -11,25 +11,25 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 @AllArgsConstructor
-public class DeviceStateSyncScheduler {
+public class DeviceStateRefreshScheduler {
 
-    private final DeviceStateSyncService deviceStateSyncService;
+    private final DeviceStateRefreshService deviceStateRefreshService;
 
     @EventListener(ApplicationReadyEvent.class)
     public void onStartup() {
         try {
-            deviceStateSyncService.refreshEnabled(false);
+            deviceStateRefreshService.requestRefresh(false);
         } catch (RuntimeException e) {
-            log.warn("Startup state sync failed", e);
+            log.warn("Startup state refresh failed", e);
         }
     }
 
     @Scheduled(cron = "0 0 * * * *")
     public void hourly() {
         try {
-            deviceStateSyncService.refreshEnabled(false);
+            deviceStateRefreshService.requestRefresh(false);
         } catch (RuntimeException e) {
-            log.warn("Hourly state sync failed", e);
+            log.warn("Hourly state refresh failed", e);
         }
     }
 }

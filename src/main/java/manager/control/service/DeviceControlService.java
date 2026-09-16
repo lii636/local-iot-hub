@@ -26,6 +26,5 @@ public class DeviceControlService {
         deviceCommandValidator.validate(device, cmd, device.getType().getCategory());
         EncodedCommand encodedCommand = commandEncoderFactory.encode(device, cmd);
         return gatewayClientFactory.exec(device.getGateway(), encodedCommand);
-        // Future: refresh device state from hardware (e.g. cmd=all) after exec
     }
 }

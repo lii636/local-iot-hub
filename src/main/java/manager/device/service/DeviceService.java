@@ -45,6 +45,11 @@ public class DeviceService {
     }
 
 
+    public List<DeviceEntity> findEntitiesByGatewayId(UUID gatewayId) {
+        return deviceRepository.findAllByGatewayId(gatewayId);
+    }
+
+
     public DeviceDTO getById(UUID gatewayId, UUID deviceId) throws EntityNotFoundException {
         DeviceEntity entity = deviceRepository.findByIdAndGatewayId(deviceId, gatewayId)
                 .orElseThrow(() -> new EntityNotFoundException("Device not found with id: " + deviceId));

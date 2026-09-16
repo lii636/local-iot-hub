@@ -19,4 +19,5 @@ services:
 
   app:
     build: .
+    image: ${APP_IMAGE:-smart-home-manager:local}
     restart: unless-stopped

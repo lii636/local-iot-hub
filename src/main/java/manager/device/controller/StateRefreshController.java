@@ -7,18 +7,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.AllArgsConstructor;
-import manager.device.service.DeviceStateSyncService;
+import manager.device.refresh.DeviceStateRefreshService;
 
 @RestController
 @RequestMapping("/state")
 @AllArgsConstructor
 public class StateRefreshController {
 
-    private final DeviceStateSyncService deviceStateSyncService;
+    private final DeviceStateRefreshService deviceStateRefreshService;
 
     @PostMapping("/refresh")
     public ResponseEntity<Void> refresh(@RequestParam(defaultValue = "false") boolean force) {
-        deviceStateSyncService.refreshAll(force);
-        return ResponseEntity.noContent().build();
+        deviceStateRefreshService.requestRefresh(force);
+        return ResponseEntity.accepted().build();
     }
 }

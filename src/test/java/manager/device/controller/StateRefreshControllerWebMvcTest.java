@@ -1,9 +1,7 @@
 package manager.device.controller;
 
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -13,8 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import manager.device.service.DeviceStateSyncService;
-import manager.exception.model.StateUpdatesNotEnabledException;
+import manager.device.refresh.DeviceStateRefreshService;
 import manager.exception.shared.GlobalExceptionHandler;
 
 @WebMvcTest(StateRefreshController.class)
@@ -25,31 +22,29 @@ class StateRefreshControllerWebMvcTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private DeviceStateSyncService deviceStateSyncService;
+    private DeviceStateRefreshService deviceStateRefreshService;
 
     @Test
-    void refresh_returns204() throws Exception {
+    void refresh_returns202() throws Exception {
         mockMvc.perform(post("/state/refresh"))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isAccepted());
 
-        verify(deviceStateSyncService).refreshAll(false);
+        verify(deviceStateRefreshService).requestRefresh(false);
     }
 
     @Test
     void refresh_forceTrue() throws Exception {
         mockMvc.perform(post("/state/refresh").param("force", "true"))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isAccepted());
 
-        verify(deviceStateSyncService).refreshAll(true);
+        verify(deviceStateRefreshService).requestRefresh(true);
     }
 
     @Test
-    void refresh_noneEnabled_returns400() throws Exception {
-        doThrow(new StateUpdatesNotEnabledException("State updates are not enabled for any gateway"))
-                .when(deviceStateSyncService).refreshAll(false);
-
+    void refresh_noEnabledGateways_returns202() throws Exception {
         mockMvc.perform(post("/state/refresh"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("State updates are not enabled for any gateway"));
+                .andExpect(status().isAccepted());
+
+        verify(deviceStateRefreshService).requestRefresh(false);
     }
 }

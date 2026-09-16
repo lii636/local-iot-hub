@@ -16,7 +16,6 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import manager.exception.model.InvalidDeviceCategoryException;
 import manager.exception.model.InvalidSwitchActionException;
-import manager.exception.model.StateUpdatesNotEnabledException;
 import manager.exception.model.UnsupportedCommandException;
 import manager.exception.model.UnsupportedConfigurationException;
 import manager.exception.shared.response.ErrorResponseDTO;
@@ -74,8 +73,7 @@ public class GlobalExceptionHandler {
             InvalidSwitchActionException.class,
             InvalidDeviceCategoryException.class,
             UnsupportedCommandException.class,
-            UnsupportedConfigurationException.class,
-            StateUpdatesNotEnabledException.class
+            UnsupportedConfigurationException.class
     })
     public ResponseEntity<ErrorResponseDTO> handleDomainException(RuntimeException e) {
         return warn(e, HttpStatus.BAD_REQUEST);

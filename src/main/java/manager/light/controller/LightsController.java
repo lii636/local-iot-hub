@@ -22,7 +22,6 @@ import manager.light.model.dto.LightCommandDTO;
 @RequestMapping("/lights")
 public class LightsController {
 
-    // TODO advanced mapper for light in v2, that uses switchCommandMapper
     private SwitchCommandMapper switchCommandMapper;
     private DeviceControlService deviceControlService;
 

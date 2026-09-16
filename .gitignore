@@ -1,5 +1,5 @@
 /logs
-.gradle
+.gradle3
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
