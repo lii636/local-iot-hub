@@ -52,7 +52,7 @@ public class MegaDPortStateParser {
         try {
             int pwm = Integer.parseInt(token);
             if (pwm >= 0 && pwm <= 255) {
-                return PortReading.pwm(port, pwm);
+                return PortReading.level(port, pwm);
             }
         } catch (NumberFormatException ignored) {
             return null;

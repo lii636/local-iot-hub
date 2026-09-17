@@ -50,9 +50,9 @@ public class PortReadingApplier {
     private void applyOne(DeviceEntity device, PortReading reading) {
         boolean supportsLevel = device.getType() != null && device.getType().isSupportsLevel();
         if (supportsLevel) {
-            if (reading.pwmLevel() != null) {
-                deviceLevelService.applyLevel(device, reading.pwmLevel());
-                deviceStateService.setState(device.getId(), stateFromPwm(reading.pwmLevel()));
+            if (reading.level() != null) {
+                deviceLevelService.applyLevel(device, reading.level());
+                deviceStateService.setState(device.getId(), stateFromLevel(reading.level()));
             } else if (reading.digitalState() != null) {
                 deviceStateService.setState(device.getId(), reading.digitalState());
             }
@@ -61,12 +61,12 @@ public class PortReadingApplier {
 
         if (reading.digitalState() != null) {
             deviceStateService.setState(device.getId(), reading.digitalState());
-        } else if (reading.pwmLevel() != null) {
-            deviceStateService.setState(device.getId(), stateFromPwm(reading.pwmLevel()));
+        } else if (reading.level() != null) {
+            deviceStateService.setState(device.getId(), stateFromLevel(reading.level()));
         }
     }
 
-    private static DeviceState stateFromPwm(int pwmLevel) {
-        return pwmLevel > 0 ? DeviceState.ON : DeviceState.OFF;
+    private static DeviceState stateFromLevel(int level) {
+        return level > 0 ? DeviceState.ON : DeviceState.OFF;
     }
 }

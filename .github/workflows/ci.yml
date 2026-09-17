@@ -26,8 +26,16 @@ jobs:
       - name: Run tests
         run: ./gradlew test --no-daemon
 
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Compose configuration
+        run: docker compose --env-file .env.example config --quiet
+
   image:
-    needs: test
+    needs: [test, compose]
     runs-on: ubuntu-latest
     permissions:
       contents: read

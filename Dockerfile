@@ -1,4 +1,3 @@
-# ---- Frontend (React SPA) ----
 FROM node:22-alpine AS frontend
 WORKDIR /build/web
 
@@ -8,9 +7,6 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-# ---- Backend (Spring Boot JAR) ----
-# Official Gradle image avoids downloading the distribution at build time
-# (wrapper timeouts against services.gradle.org are common in Docker).
 FROM gradle:8.14-jdk21-alpine AS build
 WORKDIR /app
 

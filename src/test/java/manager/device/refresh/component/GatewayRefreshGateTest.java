@@ -21,6 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.task.SyncTaskExecutor;
 
+import manager.infrastructure.executor.DeviceRefreshExecutor;
+
 class GatewayRefreshGateTest {
 
     private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
@@ -32,7 +34,7 @@ class GatewayRefreshGateTest {
     @BeforeEach
     void setUp() {
         clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
-        gate = new GatewayRefreshGate(new SyncTaskExecutor(), clock);
+        gate = new GatewayRefreshGate(DeviceRefreshExecutor.wrapping(new SyncTaskExecutor()), clock);
     }
 
     @AfterEach
@@ -108,7 +110,8 @@ class GatewayRefreshGateTest {
         };
 
         asyncPool = Executors.newSingleThreadExecutor();
-        GatewayRefreshGate asyncGate = new GatewayRefreshGate(asyncPool::execute, clock);
+        GatewayRefreshGate asyncGate = new GatewayRefreshGate(
+                DeviceRefreshExecutor.wrapping(asyncPool::execute), clock);
 
         assertThat(asyncGate.trySubmit(GATEWAY_ID, true, blockingTask)).isTrue();
         assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();

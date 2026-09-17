@@ -35,7 +35,7 @@ class PortReadingApplierTest {
     }
 
     @Test
-    void applyAll_appliesPwmToDimmableAndDigitalToSimple() {
+    void applyAll_appliesLevelToDimmableAndDigitalToSimple() {
         DeviceEntity dimmer = TestFixtures.dimmableLight(2);
         dimmer.setId(UUID.fromString("33333333-3333-3333-3333-333333333333"));
         DeviceEntity simple = TestFixtures.simpleLight(1);
@@ -44,7 +44,7 @@ class PortReadingApplierTest {
                 List.of(dimmer, simple),
                 List.of(
                         PortReading.digital(1, DeviceState.ON),
-                        PortReading.pwm(2, 80)));
+                        PortReading.level(2, 80)));
 
         verify(deviceLevelService).applyLevel(dimmer, 80);
         verify(deviceStateService).setState(dimmer.getId(), DeviceState.ON);
@@ -70,7 +70,7 @@ class PortReadingApplierTest {
 
         applier.applyAll(
                 List.of(simple),
-                List.of(PortReading.pwm(1, 0)));
+                List.of(PortReading.level(1, 0)));
 
         verify(deviceStateService).setState(simple.getId(), DeviceState.OFF);
         verify(deviceLevelService, never()).applyLevel(any(), anyInt());
@@ -86,8 +86,8 @@ class PortReadingApplierTest {
         applier.applyAll(
                 List.of(dimmerA, dimmerB),
                 List.of(
-                        PortReading.pwm(2, 40),
-                        PortReading.pwm(3, 80)));
+                        PortReading.level(2, 40),
+                        PortReading.level(3, 80)));
 
         verify(deviceLevelService).applyLevel(dimmerB, 80);
         verify(deviceStateService).setState(dimmerB.getId(), DeviceState.ON);

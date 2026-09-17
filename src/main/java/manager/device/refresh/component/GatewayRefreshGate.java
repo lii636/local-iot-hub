@@ -6,11 +6,10 @@ import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.task.TaskExecutor;
 import org.springframework.stereotype.Component;
 
 import lombok.extern.slf4j.Slf4j;
+import manager.infrastructure.executor.DeviceRefreshExecutor;
 
 @Slf4j
 @Component
@@ -20,7 +19,7 @@ public class GatewayRefreshGate {
     static final Duration INITIAL_BACKOFF = Duration.ofSeconds(5);
     static final Duration MAX_BACKOFF = Duration.ofSeconds(60);
 
-    private final TaskExecutor executor;
+    private final DeviceRefreshExecutor executor;
     private final Clock clock;
 
     private final ConcurrentHashMap<UUID, Object> inFlight = new ConcurrentHashMap<>();
@@ -28,9 +27,7 @@ public class GatewayRefreshGate {
     private final ConcurrentHashMap<UUID, Instant> backoffUntil = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, Duration> backoffDuration = new ConcurrentHashMap<>();
 
-    public GatewayRefreshGate(
-            @Qualifier("deviceRefreshExecutor") TaskExecutor executor,
-            Clock clock) {
+    public GatewayRefreshGate(DeviceRefreshExecutor executor, Clock clock) {
         this.executor = executor;
         this.clock = clock;
     }

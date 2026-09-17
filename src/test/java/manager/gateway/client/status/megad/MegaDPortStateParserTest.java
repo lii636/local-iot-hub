@@ -20,15 +20,15 @@ class MegaDPortStateParserTest {
         assertThat(readings).containsExactly(
                 PortReading.digital(0, DeviceState.OFF),
                 PortReading.digital(1, DeviceState.ON),
-                PortReading.pwm(2, 128),
-                PortReading.pwm(3, 0));
+                PortReading.level(2, 128),
+                PortReading.level(3, 0));
     }
 
     @Test
     void parse_skipsOnSlashCounterAndSensors() {
         List<PortReading> readings = parser.parse("ON/3;OFF/1;temp:24.5;80");
 
-        assertThat(readings).containsExactly(PortReading.pwm(3, 80));
+        assertThat(readings).containsExactly(PortReading.level(3, 80));
     }
 
     @Test

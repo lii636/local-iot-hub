@@ -32,6 +32,6 @@ class MegaDStatusReaderTest {
         assertThat(reader.protocol()).isEqualTo(manager.gateway.model.attributes.Protocol.MEGA_D);
         assertThat(readings).containsExactly(
                 PortReading.digital(0, DeviceState.ON),
-                PortReading.pwm(1, 128));
+                PortReading.level(1, 128));
     }
 }

@@ -25,7 +25,7 @@ class GatewayStatusReaderFactoryTest {
         when(megaDReader.protocol()).thenReturn(Protocol.MEGA_D);
 
         GatewayEntity gateway = TestFixtures.gateway();
-        List<PortReading> expected = List.of(PortReading.pwm(12, 80));
+        List<PortReading> expected = List.of(PortReading.level(12, 80));
         when(megaDReader.readAll(gateway)).thenReturn(expected);
 
         GatewayStatusReaderFactory factory = new GatewayStatusReaderFactory(List.of(megaDReader));
