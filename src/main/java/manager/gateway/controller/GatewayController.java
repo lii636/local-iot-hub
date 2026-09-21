@@ -19,6 +19,7 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import manager.gateway.model.dto.GatewayDTO;
 import manager.gateway.model.dto.GatewayPatchDTO;
+import manager.gateway.model.dto.GatewayWriteDTO;
 import manager.gateway.service.GatewayService;
 
 @RestController
@@ -42,15 +43,15 @@ public class GatewayController {
 
 
     @PostMapping
-    public ResponseEntity<GatewayDTO> createGateway(@Valid @RequestBody GatewayDTO gatewayDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(gatewayService.create(gatewayDTO));
+    public ResponseEntity<GatewayDTO> createGateway(@Valid @RequestBody GatewayWriteDTO gatewayWriteDTO) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(gatewayService.create(gatewayWriteDTO));
     }
 
 
     @PutMapping("/{id}")
     public ResponseEntity<GatewayDTO> updateGateway(@PathVariable UUID id,
-                                                    @Valid @RequestBody GatewayDTO gatewayDTO) {
-        return ResponseEntity.ok(gatewayService.updateById(id, gatewayDTO));
+                                                    @Valid @RequestBody GatewayWriteDTO gatewayWriteDTO) {
+        return ResponseEntity.ok(gatewayService.updateById(id, gatewayWriteDTO));
     }
 
 

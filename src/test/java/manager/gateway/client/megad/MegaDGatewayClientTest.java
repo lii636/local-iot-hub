@@ -8,10 +8,10 @@ import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import manager.control.encoder.payload.MegaDCmdPayload;
-import manager.control.model.response.CommandResponse;
+import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
-import manager.gateway.model.entity.GatewayEntity;
+import manager.gateway.model.dto.GatewayConnection;
+import manager.infrastructure.http.CommandResponse;
 import manager.infrastructure.http.HttpExecutor;
 import manager.support.TestFixtures;
 
@@ -33,12 +33,22 @@ class MegaDGatewayClientTest {
 
     @Test
     void exec_buildsMegaDUrlAndDelegates() {
-        GatewayEntity gateway = TestFixtures.gateway("10.0.0.1", "sec");
+        GatewayConnection gateway = TestFixtures.gatewayConnection("10.0.0.1", "sec");
         MegaDCmdPayload payload = new MegaDCmdPayload("?cmd=1:2");
         CommandResponse expected = new CommandResponse(200, "OK");
         when(httpExecutor.get("http://10.0.0.1/sec/?cmd=1:2")).thenReturn(expected);
 
         assertThat(client.exec(gateway, payload)).isEqualTo(expected);
         verify(httpExecutor).get("http://10.0.0.1/sec/?cmd=1:2");
+    }
+
+    @Test
+    void exec_statusAll_buildsCmdAllUrl() {
+        GatewayConnection gateway = TestFixtures.gatewayConnection("10.0.0.1", "sec");
+        CommandResponse expected = new CommandResponse(200, "OFF;ON");
+        when(httpExecutor.get("http://10.0.0.1/sec/?cmd=all")).thenReturn(expected);
+
+        assertThat(client.exec(gateway, MegaDCmdPayload.statusAll())).isEqualTo(expected);
+        verify(httpExecutor).get("http://10.0.0.1/sec/?cmd=all");
     }
 }

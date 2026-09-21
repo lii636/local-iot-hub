@@ -19,7 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import jakarta.persistence.EntityNotFoundException;
+import manager.exception.model.ResourceNotFoundException;
 import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
 import manager.device.model.dto.DeviceDTO;
@@ -121,7 +121,7 @@ class DeviceControllerWebMvcTest {
     @Test
     void getById_notFound_returns404() throws Exception {
         when(deviceService.getById(GATEWAY_ID, DEVICE_ID))
-                .thenThrow(new EntityNotFoundException("Device not found with id: " + DEVICE_ID));
+                .thenThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID));
 
         mockMvc.perform(get("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
                 .andExpect(status().isNotFound())

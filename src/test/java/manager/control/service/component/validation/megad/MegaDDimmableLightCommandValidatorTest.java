@@ -10,19 +10,19 @@ import org.junit.jupiter.api.Test;
 
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
-import manager.device.model.entity.DeviceEntity;
+import manager.device.model.DeviceControlModel;
 import manager.exception.model.UnsupportedCommandException;
 import manager.support.TestFixtures;
 
 class MegaDDimmableLightCommandValidatorTest {
 
     private MegaDDimmableLightCommandValidator validator;
-    private DeviceEntity device;
+    private DeviceControlModel device;
 
     @BeforeEach
     void setUp() {
         validator = new MegaDDimmableLightCommandValidator();
-        device = TestFixtures.dimmableLight(2);
+        device = TestFixtures.dimmableLightControl(2);
     }
 
     @Test

@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import manager.exception.model.InvalidDeviceCategoryException;
 import manager.exception.model.InvalidSwitchActionException;
+import manager.exception.model.ResourceNotFoundException;
 import manager.exception.model.UnsupportedCommandException;
 import manager.exception.model.UnsupportedConfigurationException;
 import manager.exception.shared.response.ErrorResponseDTO;
@@ -82,7 +82,7 @@ public class GlobalExceptionHandler {
 
     // 404
     @ExceptionHandler({
-            EntityNotFoundException.class,
+            ResourceNotFoundException.class,
             NoResourceFoundException.class
     })
     public ResponseEntity<ErrorResponseDTO> handleNotFound(Exception e) {

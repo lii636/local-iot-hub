@@ -8,11 +8,10 @@ import manager.control.model.cmd.SwitchCommand;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.control.model.cmd.attributes.SwitchAction;
-import manager.exception.model.InvalidSwitchActionException;
 
 @Component
 public class SwitchCommandMapper {
-    public SwitchCommand toCommand(SwitchAction action, Integer level) throws InvalidSwitchActionException{
+    public SwitchCommand toCommand(SwitchAction action, Integer level){
         return
             switch (action){
                 case TURN_ON -> new TurnOn(Optional.ofNullable(level));

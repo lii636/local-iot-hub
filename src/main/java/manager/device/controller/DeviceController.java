@@ -30,14 +30,14 @@ public class DeviceController {
 
 
     @GetMapping
-    public ResponseEntity<List<DeviceDTO>> findAll(@PathVariable UUID gatewayId) {
+    public ResponseEntity<List<DeviceDTO>> getAllDevices(@PathVariable UUID gatewayId) {
         return ResponseEntity.ok(deviceService.findAll(gatewayId));
     }
 
 
     @GetMapping("/{deviceId}")
-    public ResponseEntity<DeviceDTO> getById(@PathVariable UUID gatewayId,
-                                             @PathVariable UUID deviceId) {
+    public ResponseEntity<DeviceDTO> getDeviceById(@PathVariable UUID gatewayId,
+                                                   @PathVariable UUID deviceId) {
         return ResponseEntity.ok(deviceService.getById(gatewayId, deviceId));
     }
 

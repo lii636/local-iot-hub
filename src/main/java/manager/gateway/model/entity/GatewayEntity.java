@@ -2,6 +2,8 @@ package manager.gateway.model.entity;
 
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -23,10 +25,11 @@ public class GatewayEntity {
 
     private String ipAddress;
 
+    @Enumerated(EnumType.STRING)
     private Protocol protocol;
 
     private String credentials;
 
-    private boolean stateUpdatesEnabled = false;
+    private Boolean stateUpdatesEnabled = false;
 
 }

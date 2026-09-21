@@ -6,14 +6,21 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import manager.exception.model.ResourceNotFoundException;
+import manager.gateway.model.dto.GatewayConnection;
 import manager.gateway.model.dto.GatewayDTO;
 import manager.gateway.model.dto.GatewayPatchDTO;
+import manager.gateway.model.dto.GatewayWriteDTO;
 import manager.gateway.model.entity.GatewayEntity;
 import manager.gateway.model.mapper.GatewayMapper;
 import manager.gateway.repository.GatewayRepository;
 
+/**
+ * Naming: {@code find*} = lists/queries (empty OK);
+ * {@code get*} = singular API/model or throw;
+ * {@code require*} = internal entity/precondition or throw.
+ */
 @Service
 @AllArgsConstructor
 @Transactional
@@ -28,46 +35,62 @@ public class GatewayService {
     }
 
 
-    public List<GatewayEntity> findWithStateUpdatesEnabled() {
-        return gatewayRepository.findAllByStateUpdatesEnabledTrue();
+    public List<GatewayConnection> findWithStateUpdatesEnabled() {
+        return gatewayMapper.toConnectionList(gatewayRepository.findAllByStateUpdatesEnabledTrue());
     }
 
 
-    public GatewayDTO getById(UUID id) throws EntityNotFoundException {
-        return gatewayMapper.toDTO(getGatewayById(id));
+    public GatewayDTO getById(UUID id) throws ResourceNotFoundException {
+        return gatewayMapper.toDto(requireById(id));
     }
 
 
-    private GatewayEntity getGatewayById(UUID id) throws EntityNotFoundException {
-        return gatewayRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Gateway not found with id: " + id));
-    }
-    
-
-    public GatewayDTO create(GatewayDTO gatewayDTO) {
-        GatewayEntity entity = gatewayMapper.toEntity(gatewayDTO);
-        return gatewayMapper.toDTO(gatewayRepository.save(entity));
+    public GatewayConnection getConnection(UUID id) throws ResourceNotFoundException {
+        return gatewayMapper.toConnection(requireById(id));
     }
 
 
-    public GatewayDTO updateById(UUID id, GatewayDTO gatewayDTO) throws EntityNotFoundException {
-        gatewayMapper.updateEntityFromDto(gatewayDTO, getGatewayById(id));
-        return gatewayMapper.toDTO(gatewayRepository.save(getGatewayById(id)));
+    public void requireExists(UUID id) throws ResourceNotFoundException {
+        requireById(id);
     }
 
 
-    public GatewayDTO partialUpdateById(UUID id, GatewayPatchDTO gatewayPatchDTO) throws EntityNotFoundException {
-        gatewayMapper.updateEntityFromPatchDto(gatewayPatchDTO, getGatewayById(id));
-        return gatewayMapper.toDTO(gatewayRepository.save(getGatewayById(id)));
+    /** Managed gateway for JPA association wiring (e.g. device create). Not for HTTP. */
+    public GatewayEntity requireManaged(UUID id) throws ResourceNotFoundException {
+        return requireById(id);
     }
 
 
-    public void delete(UUID id) throws EntityNotFoundException {
-        if (!gatewayRepository.existsById(id)) {
-            throw new EntityNotFoundException("Gateway not found with id: " + id);
+    public GatewayDTO create(GatewayWriteDTO gatewayWriteDTO) {
+        GatewayEntity entity = gatewayMapper.toEntity(gatewayWriteDTO);
+        return gatewayMapper.toDto(gatewayRepository.save(entity));
+    }
+
+
+    public GatewayDTO updateById(UUID id, GatewayWriteDTO gatewayWriteDTO) throws ResourceNotFoundException {
+        GatewayEntity entity = requireById(id);
+        gatewayMapper.updateEntityFromWriteDto(gatewayWriteDTO, entity);
+        return gatewayMapper.toDto(gatewayRepository.save(entity));
+    }
+
+
+    public GatewayDTO partialUpdateById(UUID id, GatewayPatchDTO gatewayPatchDTO)
+            throws ResourceNotFoundException {
+        GatewayEntity entity = requireById(id);
+        gatewayMapper.updateEntityFromPatchDto(gatewayPatchDTO, entity);
+        return gatewayMapper.toDto(gatewayRepository.save(entity));
+    }
+
+
+    public void delete(UUID id) throws ResourceNotFoundException {
+        if (gatewayRepository.deleteOneById(id) == 0) {
+            throw new ResourceNotFoundException("Gateway not found with id: " + id);
         }
-        gatewayRepository.deleteById(id);
     }
 
 
+    private GatewayEntity requireById(UUID id) throws ResourceNotFoundException {
+        return gatewayRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Gateway not found with id: " + id));
+    }
 }

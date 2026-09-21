@@ -1,5 +1,7 @@
 package manager.control.service.component.validation.megad;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Component;
 
 import manager.control.encoder.key.EncoderKey;
@@ -7,8 +9,8 @@ import manager.control.model.cmd.SwitchCommand;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.control.service.component.validation.CommandValidator;
+import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceType;
-import manager.device.model.entity.DeviceEntity;
 import manager.exception.model.UnsupportedCommandException;
 import manager.gateway.model.attributes.Protocol;
 
@@ -24,12 +26,12 @@ public class MegaDDimmableLightCommandValidator implements CommandValidator {
     }
 
     @Override
-    public void validate(DeviceEntity device, SwitchCommand cmd) {
+    public void validate(DeviceControlModel device, SwitchCommand cmd) {
         switch (cmd) {
-            case TurnOn(var level) -> {
+            case TurnOn(Optional<Integer> level) -> {
                 if (level.isEmpty()) {
                     throw new UnsupportedCommandException(
-                            "TurnOn without level is not supported until device level is synced from hardware");
+                            "MegaD dimmable light cannot TurnOn without level");
                 }
                 int value = level.get();
                 if (value < MIN_LEVEL || value > MAX_LEVEL) {

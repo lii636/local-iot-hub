@@ -20,13 +20,13 @@ import manager.device.model.entity.DeviceLevelEntity;
 import manager.device.model.mapper.DeviceMapper;
 import manager.device.repository.DeviceRepository;
 import manager.gateway.model.entity.GatewayEntity;
-import manager.gateway.repository.GatewayRepository;
+import manager.gateway.service.GatewayService;
 import manager.support.TestFixtures;
 
 class DeviceServiceLifecycleTest {
 
     private DeviceRepository deviceRepository;
-    private GatewayRepository gatewayRepository;
+    private GatewayService gatewayService;
     private DeviceMapper deviceMapper;
     private DeviceLevelService deviceLevelService;
     private DeviceService service;
@@ -34,10 +34,10 @@ class DeviceServiceLifecycleTest {
     @BeforeEach
     void setUp() {
         deviceRepository = org.mockito.Mockito.mock(DeviceRepository.class);
-        gatewayRepository = org.mockito.Mockito.mock(GatewayRepository.class);
+        gatewayService = org.mockito.Mockito.mock(GatewayService.class);
         deviceMapper = org.mockito.Mockito.mock(DeviceMapper.class);
         deviceLevelService = org.mockito.Mockito.mock(DeviceLevelService.class);
-        service = new DeviceService(deviceRepository, gatewayRepository, deviceMapper, deviceLevelService);
+        service = new DeviceService(deviceRepository, gatewayService, deviceMapper, deviceLevelService);
     }
 
     @Test
@@ -51,7 +51,7 @@ class DeviceServiceLifecycleTest {
                 entity.getId(), gatewayId, DeviceType.DIMMABLE_LIGHT, "dimmer", 2, "room",
                 DeviceState.UNKNOWN, null, null);
 
-        when(gatewayRepository.findById(gatewayId)).thenReturn(Optional.of(gateway));
+        when(gatewayService.requireManaged(gatewayId)).thenReturn(gateway);
         when(deviceMapper.toEntity(request)).thenReturn(entity);
         when(deviceRepository.save(entity)).thenReturn(entity);
         when(deviceMapper.toDTO(entity)).thenReturn(response);

@@ -18,6 +18,7 @@ import manager.device.model.entity.DeviceEntity;
 import manager.device.model.entity.DeviceLevelEntity;
 import manager.device.repository.DeviceLevelRepository;
 import manager.device.repository.DeviceRepository;
+import manager.exception.model.ResourceNotFoundException;
 import manager.support.TestFixtures;
 
 class DeviceLevelServiceTest {
@@ -50,13 +51,12 @@ class DeviceLevelServiceTest {
     }
 
     @Test
-    void deleteByDeviceId_whenPresent_deletes() {
+    void deleteByDeviceId_deletes() {
         UUID id = UUID.randomUUID();
-        when(deviceLevelRepository.existsById(id)).thenReturn(true);
 
         service.deleteByDeviceId(id);
 
-        verify(deviceLevelRepository).deleteById(id);
+        verify(deviceLevelRepository).deleteOneByDeviceId(id);
     }
 
     @Test
@@ -65,7 +65,7 @@ class DeviceLevelServiceTest {
         when(deviceLevelRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getByDeviceId(id))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Missing device_level");
     }
 
@@ -73,11 +73,12 @@ class DeviceLevelServiceTest {
     void applyLevel_createsRowAndSetsLevel() {
         DeviceEntity device = TestFixtures.dimmableLight(2);
         when(deviceLevelRepository.findById(device.getId())).thenReturn(Optional.empty());
+        when(deviceRepository.findById(device.getId())).thenReturn(Optional.of(device));
         when(deviceRepository.getReferenceById(device.getId())).thenReturn(device);
         when(deviceLevelRepository.save(any(DeviceLevelEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        DeviceLevelEntity saved = service.applyLevel(device, 80);
+        DeviceLevelEntity saved = service.applyLevel(device.getId(), 80);
 
         assertThat(saved.getLevel()).isEqualTo(80);
         assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
@@ -95,7 +96,7 @@ class DeviceLevelServiceTest {
         device.setDeviceLevel(existing);
         when(deviceLevelRepository.findById(device.getId())).thenReturn(Optional.of(existing));
 
-        DeviceLevelEntity saved = service.applyLevel(device, 80);
+        DeviceLevelEntity saved = service.applyLevel(device.getId(), 80);
 
         assertThat(saved.getLevel()).isEqualTo(80);
         assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
@@ -111,11 +112,20 @@ class DeviceLevelServiceTest {
         device.setDeviceLevel(existing);
         when(deviceLevelRepository.findById(device.getId())).thenReturn(Optional.of(existing));
 
-        DeviceLevelEntity saved = service.applyLevel(device, 0);
+        DeviceLevelEntity saved = service.applyLevel(device.getId(), 0);
 
         assertThat(saved.getLevel()).isEqualTo(0);
         assertThat(saved.getLastNonZeroLevel()).isEqualTo(80);
         verify(deviceLevelRepository, never()).save(any());
+    }
+
+    @Test
+    void applyLevel_nullLevel_throws() {
+        DeviceEntity device = TestFixtures.dimmableLight(2);
+
+        assertThatThrownBy(() -> service.applyLevel(device.getId(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("level must not be null");
     }
 
     @Test

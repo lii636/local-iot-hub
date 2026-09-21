@@ -9,23 +9,23 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import manager.control.encoder.key.EncoderKey;
-import manager.control.encoder.payload.MegaDCmdPayload;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
+import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceType;
-import manager.device.model.entity.DeviceEntity;
+import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.support.TestFixtures;
 
 class MegaDDimmableLightEncoderTest {
 
     private MegaDDimmableLightEncoder encoder;
-    private DeviceEntity device;
+    private DeviceControlModel device;
 
     @BeforeEach
     void setUp() {
         encoder = new MegaDDimmableLightEncoder();
-        device = TestFixtures.dimmableLight(2);
+        device = TestFixtures.dimmableLightControl(2);
     }
 
     @Test
@@ -34,13 +34,13 @@ class MegaDDimmableLightEncoderTest {
     }
 
     @Test
-    void encode_turnOnWithLevel_usesPtAndPwm() {
+    void encode_turnOnWithLevel_usesPtAndLevelParam() {
         assertThat(encoder.encode(device, new TurnOn(Optional.of(80))))
                 .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=80"));
     }
 
     @Test
-    void encode_turnOff_usesPtAndPwmZero() {
+    void encode_turnOff_usesPtAndLevelZero() {
         assertThat(encoder.encode(device, new TurnOff()))
                 .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=0"));
     }

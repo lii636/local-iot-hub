@@ -7,65 +7,78 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
-import manager.control.encoder.cmd.factory.CommandEncoderFactory;
-import manager.control.encoder.payload.MegaDCmdPayload;
+import manager.control.encoder.cmd.dispatcher.CommandEncoderDispatcher;
 import manager.control.model.cmd.TurnOn;
-import manager.control.model.response.CommandResponse;
 import manager.control.service.component.validation.DeviceCommandValidator;
+import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceCategory;
-import manager.device.model.entity.DeviceEntity;
 import manager.device.service.DeviceService;
-import manager.gateway.client.factory.GatewayClientFactory;
+import manager.gateway.client.dispatcher.GatewayClientDispatcher;
+import manager.gateway.client.payload.MegaDCmdPayload;
+import manager.gateway.model.dto.GatewayConnection;
+import manager.gateway.service.GatewayService;
+import manager.infrastructure.http.CommandResponse;
 import manager.support.TestFixtures;
 
 class DeviceControlServiceTest {
 
+    private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
+    private static final UUID DEVICE_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
+
     private DeviceService deviceService;
+    private GatewayService gatewayService;
     private DeviceCommandValidator deviceCommandValidator;
-    private CommandEncoderFactory commandEncoderFactory;
-    private GatewayClientFactory gatewayClientFactory;
+    private CommandEncoderDispatcher commandEncoderDispatcher;
+    private GatewayClientDispatcher gatewayClientDispatcher;
     private DeviceControlService service;
 
     @BeforeEach
     void setUp() {
         deviceService = mock(DeviceService.class);
+        gatewayService = mock(GatewayService.class);
         deviceCommandValidator = mock(DeviceCommandValidator.class);
-        commandEncoderFactory = mock(CommandEncoderFactory.class);
-        gatewayClientFactory = mock(GatewayClientFactory.class);
+        commandEncoderDispatcher = mock(CommandEncoderDispatcher.class);
+        gatewayClientDispatcher = mock(GatewayClientDispatcher.class);
         service = new DeviceControlService(
                 deviceService,
+                gatewayService,
                 deviceCommandValidator,
-                commandEncoderFactory,
-                gatewayClientFactory);
+                commandEncoderDispatcher,
+                gatewayClientDispatcher);
     }
 
     @Test
     void exec_loadsValidatesEncodesAndSends() {
-        DeviceEntity device = TestFixtures.simpleLight(1);
+        DeviceControlModel device = TestFixtures.simpleLightControl(1);
+        GatewayConnection connection = TestFixtures.gatewayConnection();
         TurnOn cmd = new TurnOn(Optional.empty());
         MegaDCmdPayload encoded = new MegaDCmdPayload("1:1");
         CommandResponse expected = new CommandResponse(200, "OK");
 
-        when(deviceService.getEntityByName("light")).thenReturn(device);
-        when(commandEncoderFactory.encode(device, cmd)).thenReturn(encoded);
-        when(gatewayClientFactory.exec(device.getGateway(), encoded)).thenReturn(expected);
+        when(deviceService.getForControl(GATEWAY_ID, DEVICE_ID)).thenReturn(device);
+        when(commandEncoderDispatcher.encode(device, cmd)).thenReturn(encoded);
+        when(gatewayService.getConnection(GATEWAY_ID)).thenReturn(connection);
+        when(gatewayClientDispatcher.exec(connection, encoded)).thenReturn(expected);
 
-        assertThat(service.exec("light", cmd)).isEqualTo(expected);
+        assertThat(service.exec(GATEWAY_ID, DEVICE_ID, cmd, DeviceCategory.LIGHT)).isEqualTo(expected);
 
         InOrder order = inOrder(
                 deviceService,
                 deviceCommandValidator,
-                commandEncoderFactory,
-                gatewayClientFactory);
-        order.verify(deviceService).getEntityByName("light");
+                commandEncoderDispatcher,
+                gatewayService,
+                gatewayClientDispatcher);
+        order.verify(deviceService).getForControl(GATEWAY_ID, DEVICE_ID);
         order.verify(deviceCommandValidator)
                 .validate(eq(device), eq(cmd), eq(DeviceCategory.LIGHT));
-        order.verify(commandEncoderFactory).encode(device, cmd);
-        order.verify(gatewayClientFactory).exec(device.getGateway(), encoded);
+        order.verify(commandEncoderDispatcher).encode(device, cmd);
+        order.verify(gatewayService).getConnection(GATEWAY_ID);
+        order.verify(gatewayClientDispatcher).exec(connection, encoded);
     }
 }

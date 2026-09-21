@@ -1,4 +1,4 @@
-import type { ErrorResponse } from './types';
+import type { ErrorResponseDTO } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 async function parseError(response: Response): Promise<string> {
   try {
-    const data = (await response.json()) as ErrorResponse;
+    const data = (await response.json()) as ErrorResponseDTO;
     return data.message || response.statusText;
   } catch {
     return response.statusText || `Request failed (${response.status})`;

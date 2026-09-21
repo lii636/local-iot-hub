@@ -1,12 +1,12 @@
 import { apiFetch } from './client';
-import type { GatewayDTO } from './types';
+import type { GatewayDTO, GatewayWriteDTO } from './types';
 
 export function listGateways(): Promise<GatewayDTO[]> {
   return apiFetch<GatewayDTO[]>('/gateways');
 }
 
 export function createGateway(
-  gateway: Omit<GatewayDTO, 'id'> & { id?: null },
+  gateway: Omit<GatewayWriteDTO, 'id'> & { id?: null },
 ): Promise<GatewayDTO> {
   return apiFetch<GatewayDTO>('/gateways', {
     method: 'POST',
@@ -16,7 +16,12 @@ export function createGateway(
 
 export function patchGateway(
   id: string,
-  patch: Partial<Pick<GatewayDTO, 'name' | 'ipAddress' | 'protocol' | 'credentials' | 'stateUpdatesEnabled'>>,
+  patch: Partial<
+    Pick<
+      GatewayWriteDTO,
+      'name' | 'ipAddress' | 'protocol' | 'credentials' | 'stateUpdatesEnabled'
+    >
+  >,
 ): Promise<GatewayDTO> {
   return apiFetch<GatewayDTO>(`/gateways/${id}`, {
     method: 'PATCH',

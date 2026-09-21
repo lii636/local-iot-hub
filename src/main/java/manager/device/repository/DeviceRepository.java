@@ -6,6 +6,9 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import manager.device.model.entity.DeviceEntity;
@@ -21,5 +24,7 @@ public interface DeviceRepository extends JpaRepository<DeviceEntity, UUID> {
 
     Optional<DeviceEntity> findByName(String name);
 
-    boolean existsByIdAndGatewayId(UUID deviceId, UUID gatewayId);
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from DeviceEntity d where d.id = :deviceId and d.gateway.id = :gatewayId")
+    int deleteOneByIdAndGatewayId(@Param("deviceId") UUID deviceId, @Param("gatewayId") UUID gatewayId);
 }

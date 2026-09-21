@@ -1,30 +1,46 @@
 package manager.control.service;
 
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 
 import lombok.AllArgsConstructor;
-import manager.control.encoder.cmd.factory.CommandEncoderFactory;
-import manager.control.encoder.payload.EncodedCommand;
+import manager.control.encoder.cmd.dispatcher.CommandEncoderDispatcher;
 import manager.control.model.cmd.SwitchCommand;
-import manager.control.model.response.CommandResponse;
 import manager.control.service.component.validation.DeviceCommandValidator;
-import manager.device.model.entity.DeviceEntity;
+import manager.device.model.DeviceControlModel;
+import manager.device.model.attributes.DeviceCategory;
 import manager.device.service.DeviceService;
-import manager.gateway.client.factory.GatewayClientFactory;
+import manager.exception.model.InvalidDeviceCategoryException;
+import manager.exception.model.ResourceNotFoundException;
+import manager.exception.model.UnsupportedCommandException;
+import manager.exception.model.UnsupportedConfigurationException;
+import manager.gateway.client.dispatcher.GatewayClientDispatcher;
+import manager.gateway.client.payload.EncodedCommand;
+import manager.gateway.model.dto.GatewayConnection;
+import manager.gateway.service.GatewayService;
+import manager.infrastructure.http.CommandResponse;
 
 @Service
 @AllArgsConstructor
 public class DeviceControlService {
 
     private final DeviceService deviceService;
+    private final GatewayService gatewayService;
     private final DeviceCommandValidator deviceCommandValidator;
-    private final CommandEncoderFactory commandEncoderFactory;
-    private final GatewayClientFactory gatewayClientFactory;
+    private final CommandEncoderDispatcher commandEncoderDispatcher;
+    private final GatewayClientDispatcher gatewayClientDispatcher;
 
-    public CommandResponse exec(String deviceName, SwitchCommand cmd) {
-        DeviceEntity device = deviceService.getEntityByName(deviceName);
-        deviceCommandValidator.validate(device, cmd, device.getType().getCategory());
-        EncodedCommand encodedCommand = commandEncoderFactory.encode(device, cmd);
-        return gatewayClientFactory.exec(device.getGateway(), encodedCommand);
+    public CommandResponse exec(
+            UUID gatewayId, UUID deviceId, SwitchCommand cmd, DeviceCategory category)
+            throws ResourceNotFoundException,
+            InvalidDeviceCategoryException,
+            UnsupportedCommandException,
+            UnsupportedConfigurationException {
+        DeviceControlModel device = deviceService.getForControl(gatewayId, deviceId);
+        deviceCommandValidator.validate(device, cmd, category);
+        EncodedCommand encodedCommand = commandEncoderDispatcher.encode(device, cmd);
+        GatewayConnection connection = gatewayService.getConnection(gatewayId);
+        return gatewayClientDispatcher.exec(connection, encodedCommand);
     }
 }

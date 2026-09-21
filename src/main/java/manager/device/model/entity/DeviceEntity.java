@@ -1,6 +1,8 @@
 package manager.device.model.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -35,6 +37,7 @@ public class DeviceEntity {
     @JoinColumn(name = "gateway_id", nullable = false)
     private GatewayEntity gateway;
 
+    @Enumerated(EnumType.STRING)
     private DeviceType type;
 
     private String name;
@@ -43,6 +46,7 @@ public class DeviceEntity {
 
     private String room;
 
+    @Enumerated(EnumType.STRING)
     private DeviceState state;
 
     @OneToOne(mappedBy = "device", fetch = FetchType.LAZY, orphanRemoval = true)

@@ -8,8 +8,17 @@ export interface GatewayDTO {
   name: string;
   ipAddress: string;
   protocol: Protocol;
-  credentials: string;
   stateUpdatesEnabled: boolean;
+  credentialsConfigured: boolean;
+}
+
+export interface GatewayWriteDTO {
+  id?: string | null;
+  name: string;
+  ipAddress: string;
+  protocol: Protocol;
+  credentials: string;
+  stateUpdatesEnabled?: boolean | null;
 }
 
 export interface DeviceDTO {
@@ -36,12 +45,12 @@ export interface LightCommandDTO {
   brightness?: number | null;
 }
 
-export interface CommandResponse {
+export interface CommandResponseDTO {
   statusCode: number;
   body: string;
 }
 
-export interface ErrorResponse {
+export interface ErrorResponseDTO {
   message: string;
   timestamp: string;
 }

@@ -6,7 +6,7 @@ import org.springframework.web.client.RestClient;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
-import manager.control.model.response.CommandResponse;
+import manager.infrastructure.http.CommandResponse;
 import manager.infrastructure.http.HttpExecutor;
 
 @Component

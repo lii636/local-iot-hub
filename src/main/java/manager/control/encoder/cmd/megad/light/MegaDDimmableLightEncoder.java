@@ -4,13 +4,13 @@ import org.springframework.stereotype.Component;
 
 import manager.control.encoder.cmd.CommandEncoder;
 import manager.control.encoder.key.EncoderKey;
-import manager.control.encoder.payload.EncodedCommand;
-import manager.control.encoder.payload.MegaDCmdPayload;
 import manager.control.model.cmd.SwitchCommand;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
+import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceType;
-import manager.device.model.entity.DeviceEntity;
+import manager.gateway.client.payload.EncodedCommand;
+import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 
 @Component
@@ -22,13 +22,13 @@ public class MegaDDimmableLightEncoder implements CommandEncoder {
     }
 
     @Override
-    public EncodedCommand encode(DeviceEntity device, SwitchCommand cmd) {
-        int port = device.getPort();
-        String payload = switch (cmd) {
+    public EncodedCommand encode(DeviceControlModel device, SwitchCommand cmd) {
+        int port = device.port();
+        String path = switch (cmd) {
             case TurnOn(var level) -> "?pt=" + port + "&pwm=" + level.orElseThrow(() -> new IllegalArgumentException(
                     "Dimmable encoder requires TurnOn with explicit level"));
             case TurnOff ignored -> "?pt=" + port + "&pwm=0";
         };
-        return new MegaDCmdPayload(payload);
+        return new MegaDCmdPayload(path);
     }
 }

@@ -53,7 +53,7 @@ export function DeviceCard({ device, onAfterCommand }: DeviceCardProps) {
     setBusy(true);
     setError(null);
     try {
-      await sendLightCommand(device.name, action, level);
+      await sendLightCommand(device.gatewayId!, device.id!, action, level);
       onAfterCommand?.();
     } catch (err) {
       revert?.();

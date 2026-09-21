@@ -1,8 +1,11 @@
+# syntax=docker/dockerfile:1
+
 FROM node:22-alpine AS frontend
 WORKDIR /build/web
 
 COPY web/package.json web/package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci
 
 COPY web/ ./
 RUN npm run build
@@ -10,11 +13,15 @@ RUN npm run build
 FROM gradle:8.14-jdk21-alpine AS build
 WORKDIR /app
 
+# Cold Maven resolution is silent for minutes; default 512m heap makes it worse.
+ENV GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=512m"
+
 COPY settings.gradle.kts build.gradle.kts checkstyle.xml ./
 COPY src ./src
 COPY --from=frontend /build/src/main/resources/static/home ./src/main/resources/static/home
 
-RUN gradle bootJar -PskipFrontend --no-daemon -x test
+RUN --mount=type=cache,target=/home/gradle/.gradle \
+    gradle bootJar -PskipFrontend --no-daemon -x test --console=plain
 
 # ---- Runtime ----
 FROM eclipse-temurin:21-jre-alpine AS runtime

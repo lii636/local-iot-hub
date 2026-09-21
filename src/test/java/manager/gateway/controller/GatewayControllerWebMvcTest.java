@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import java.util.UUID;
 
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -23,12 +24,14 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import jakarta.persistence.EntityNotFoundException;
+import manager.exception.model.ResourceNotFoundException;
 import manager.exception.shared.GlobalExceptionHandler;
 import manager.gateway.model.attributes.Protocol;
-import manager.gateway.model.dto.GatewayDTO;
 import manager.gateway.model.dto.GatewayPatchDTO;
+import manager.gateway.model.dto.GatewayDTO;
+import manager.gateway.model.dto.GatewayWriteDTO;
 import manager.gateway.service.GatewayService;
+import manager.support.TestFixtures;
 
 @WebMvcTest(GatewayController.class)
 @Import(GlobalExceptionHandler.class)
@@ -41,38 +44,34 @@ class GatewayControllerWebMvcTest {
     private GatewayService gatewayService;
 
     @Test
-    void getAll_returnsOk() throws Exception {
-        GatewayDTO dto = new GatewayDTO(
-                UUID.fromString("11111111-1111-1111-1111-111111111111"),
-                "main",
-                "10.0.0.1",
-                Protocol.MEGA_D,
-                "sec",
-                false);
-        when(gatewayService.findAll()).thenReturn(List.of(dto));
+    void getAll_returnsOkWithoutCredentials() throws Exception {
+        GatewayDTO view = TestFixtures.gatewayDto();
+        when(gatewayService.findAll()).thenReturn(List.of(view));
 
         mockMvc.perform(get("/gateways"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("gateway"))
-                .andExpect(jsonPath("$[0].protocol").value("MEGA_D"));
+                .andExpect(jsonPath("$[0].protocol").value("MEGA_D"))
+                .andExpect(jsonPath("$[0].credentialsConfigured").value(true))
+                .andExpect(jsonPath("$[0].credentials").doesNotExist());
     }
 
     @Test
-    void getById_returnsOk() throws Exception {
+    void getById_returnsOkWithoutCredentials() throws Exception {
         UUID id = UUID.fromString("11111111-1111-1111-1111-111111111111");
-        GatewayDTO dto = new GatewayDTO(id, "gateway", "10.0.0.1", Protocol.MEGA_D, "sec", false);
-        when(gatewayService.getById(id)).thenReturn(dto);
+        when(gatewayService.getById(id)).thenReturn(TestFixtures.gatewayDto());
 
         mockMvc.perform(get("/gateways/{id}", id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ipAddress").value("10.0.0.1"));
+                .andExpect(jsonPath("$.ipAddress").value("10.0.0.1"))
+                .andExpect(jsonPath("$.credentials").doesNotExist());
     }
 
     @Test
     void getById_notFound_returns404() throws Exception {
         UUID id = UUID.randomUUID();
         when(gatewayService.getById(id))
-                .thenThrow(new EntityNotFoundException("Gateway not found with id: " + id));
+                .thenThrow(new ResourceNotFoundException("Gateway not found with id: " + id));
 
         mockMvc.perform(get("/gateways/{id}", id))
                 .andExpect(status().isNotFound())
@@ -81,15 +80,8 @@ class GatewayControllerWebMvcTest {
     }
 
     @Test
-    void create_validBody_returns201() throws Exception {
-        GatewayDTO created = new GatewayDTO(
-                UUID.fromString("11111111-1111-1111-1111-111111111111"),
-                "main",
-                "10.0.0.1",
-                Protocol.MEGA_D,
-                "sec",
-                false);
-        when(gatewayService.create(any(GatewayDTO.class))).thenReturn(created);
+    void create_validBody_returns201WithoutCredentials() throws Exception {
+        when(gatewayService.create(any(GatewayWriteDTO.class))).thenReturn(TestFixtures.gatewayDto());
 
         mockMvc.perform(post("/gateways")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -102,7 +94,9 @@ class GatewayControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value("11111111-1111-1111-1111-111111111111"));
+                .andExpect(jsonPath("$.id").value("11111111-1111-1111-1111-111111111111"))
+                .andExpect(jsonPath("$.credentials").doesNotExist())
+                .andExpect(jsonPath("$.credentialsConfigured").value(true));
     }
 
     @Test
@@ -117,7 +111,7 @@ class GatewayControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("name")));
+                .andExpect(jsonPath("$.message").value(Matchers.containsString("name")));
     }
 
     @Test
@@ -133,7 +127,7 @@ class GatewayControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("ipAddress")));
+                .andExpect(jsonPath("$.message").value(Matchers.containsString("ipAddress")));
     }
 
     @Test
@@ -146,9 +140,9 @@ class GatewayControllerWebMvcTest {
     }
 
     @Test
-    void patch_stateUpdatesEnabled_returnsOk() throws Exception {
+    void patch_stateUpdatesEnabled_returnsOkWithoutCredentials() throws Exception {
         UUID id = UUID.fromString("11111111-1111-1111-1111-111111111111");
-        GatewayDTO updated = new GatewayDTO(id, "gateway", "10.0.0.1", Protocol.MEGA_D, "sec", true);
+        GatewayDTO updated = new GatewayDTO(id, "gateway", "10.0.0.1", Protocol.MEGA_D, true, true);
         when(gatewayService.partialUpdateById(eq(id), any(GatewayPatchDTO.class))).thenReturn(updated);
 
         mockMvc.perform(patch("/gateways/{id}", id)
@@ -157,7 +151,8 @@ class GatewayControllerWebMvcTest {
                                 { "stateUpdatesEnabled": true }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.stateUpdatesEnabled").value(true));
+                .andExpect(jsonPath("$.stateUpdatesEnabled").value(true))
+                .andExpect(jsonPath("$.credentials").doesNotExist());
     }
 
     @Test
@@ -173,7 +168,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void delete_notFound_returns404() throws Exception {
         UUID id = UUID.randomUUID();
-        doThrow(new EntityNotFoundException("Gateway not found with id: " + id))
+        doThrow(new ResourceNotFoundException("Gateway not found with id: " + id))
                 .when(gatewayService).delete(id);
 
         mockMvc.perform(delete("/gateways/{id}", id))

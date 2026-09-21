@@ -1,18 +1,22 @@
 import { apiFetch } from './client';
-import type { CommandResponse, LightCommandDTO, SwitchAction } from './types';
+import type { CommandResponseDTO, LightCommandDTO, SwitchAction } from './types';
 
 export function sendLightCommand(
-  deviceName: string,
+  gatewayId: string,
+  deviceId: string,
   switchAction: SwitchAction,
   brightness?: number | null,
-): Promise<CommandResponse> {
+): Promise<CommandResponseDTO> {
   const body: LightCommandDTO = {
     switchAction,
     brightness: brightness ?? null,
   };
 
-  return apiFetch<CommandResponse>(`/lights/${encodeURIComponent(deviceName)}`, {
-    method: 'POST',
-    body: JSON.stringify(body),
-  });
+  return apiFetch<CommandResponseDTO>(
+    `/gateways/${gatewayId}/devices/lights/${deviceId}`,
+    {
+      method: 'POST',
+      body: JSON.stringify(body),
+    },
+  );
 }

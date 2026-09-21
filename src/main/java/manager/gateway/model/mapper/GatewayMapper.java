@@ -8,24 +8,37 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
+import manager.gateway.model.dto.GatewayConnection;
 import manager.gateway.model.dto.GatewayDTO;
 import manager.gateway.model.dto.GatewayPatchDTO;
+import manager.gateway.model.dto.GatewayWriteDTO;
 import manager.gateway.model.entity.GatewayEntity;
 
 @Mapper(componentModel = "spring")
 public interface GatewayMapper {
 
-    GatewayDTO toDTO(GatewayEntity entity);
-
-    @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
-    GatewayEntity toEntity(GatewayDTO dto);
+    @Mapping(target = "credentialsConfigured", expression = "java(hasCredentials(entity))")
+    GatewayDTO toDto(GatewayEntity entity);
 
     List<GatewayDTO> toDtoList(List<GatewayEntity> entities);
 
+    GatewayConnection toConnection(GatewayEntity entity);
+
+    List<GatewayConnection> toConnectionList(List<GatewayEntity> entities);
+
+    @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
+    GatewayEntity toEntity(GatewayWriteDTO dto);
+
     @Mapping(target = "id", ignore = true)
-    void updateEntityFromDto(GatewayDTO dto, @MappingTarget GatewayEntity entity);
+    @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
+    void updateEntityFromWriteDto(GatewayWriteDTO dto, @MappingTarget GatewayEntity entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     void updateEntityFromPatchDto(GatewayPatchDTO dto, @MappingTarget GatewayEntity entity);
+
+    default boolean hasCredentials(GatewayEntity entity) {
+        String credentials = entity.getCredentials();
+        return credentials != null && !credentials.isBlank();
+    }
 }

@@ -2,29 +2,29 @@ package manager.control.encoder.cmd.megad.light;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import manager.control.encoder.key.EncoderKey;
-import manager.control.encoder.payload.MegaDCmdPayload;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
+import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceType;
-import manager.device.model.entity.DeviceEntity;
+import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.support.TestFixtures;
-
-import java.util.Optional;
 
 class MegaDSimpleLightEncoderTest {
 
     private MegaDSimpleLightEncoder encoder;
-    private DeviceEntity device;
+    private DeviceControlModel device;
 
     @BeforeEach
     void setUp() {
         encoder = new MegaDSimpleLightEncoder();
-        device = TestFixtures.simpleLight(1);
+        device = TestFixtures.simpleLightControl(1);
     }
 
     @Test

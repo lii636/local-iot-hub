@@ -11,7 +11,11 @@ public enum DeviceType {
     DIMMABLE_LIGHT(DeviceCategory.LIGHT, true);
 
     private final DeviceCategory category;
-    private final boolean supportsLevel;
 
+    @Getter(AccessLevel.NONE)
+    private final Boolean supportsLevel;
 
+    public Boolean isSupportsLevel() {
+        return supportsLevel;
+    }
 }
