@@ -1,14 +1,13 @@
 package manager.control.encoder.cmd.megad.light;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import manager.control.encoder.key.EncoderKey;
+import manager.control.key.ControlKey;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.DeviceControlModel;
@@ -30,7 +29,7 @@ class MegaDDimmableLightEncoderTest {
 
     @Test
     void key_isMegaDDimmableLight() {
-        assertThat(encoder.key()).isEqualTo(new EncoderKey(Protocol.MEGA_D, DeviceType.DIMMABLE_LIGHT));
+        assertThat(encoder.key()).isEqualTo(new ControlKey(Protocol.MEGA_D, DeviceType.DIMMABLE_LIGHT));
     }
 
     @Test
@@ -43,12 +42,5 @@ class MegaDDimmableLightEncoderTest {
     void encode_turnOff_usesPtAndLevelZero() {
         assertThat(encoder.encode(device, new TurnOff()))
                 .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=0"));
-    }
-
-    @Test
-    void encode_emptyTurnOn_throws() {
-        assertThatThrownBy(() -> encoder.encode(device, new TurnOn(Optional.empty())))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("explicit level");
     }
 }

@@ -3,12 +3,11 @@ package manager.infrastructure.executor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.PreDestroy;
-
 @Component
-public class AppTaskExecutor extends ThreadPoolTaskExecutor {
+public class AppTaskExecutor extends ThreadPoolTaskExecutor implements AppExecutor{
 
-    public AppTaskExecutor() {
+    @Override
+    public void afterPropertiesSet() {
         setCorePoolSize(2);
         setMaxPoolSize(4);
         setQueueCapacity(100);
@@ -16,8 +15,8 @@ public class AppTaskExecutor extends ThreadPoolTaskExecutor {
         initialize();
     }
 
-    @PreDestroy
-    void destroyPool() {
+    @Override
+    public void destroy() {
         shutdown();
     }
 }

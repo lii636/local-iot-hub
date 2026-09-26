@@ -19,6 +19,7 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import manager.device.model.dto.DeviceDTO;
 import manager.device.model.dto.DevicePatchDTO;
+import manager.device.model.dto.DeviceWriteDTO;
 import manager.device.service.DeviceService;
 
 @RestController
@@ -44,16 +45,16 @@ public class DeviceController {
 
     @PostMapping
     public ResponseEntity<DeviceDTO> create(@PathVariable UUID gatewayId,
-                                            @Valid @RequestBody DeviceDTO deviceDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(deviceService.create(gatewayId, deviceDTO));
+                                            @Valid @RequestBody DeviceWriteDTO deviceWriteDTO) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(deviceService.create(gatewayId, deviceWriteDTO));
     }
 
 
     @PutMapping("/{deviceId}")
     public ResponseEntity<DeviceDTO> update(@PathVariable UUID gatewayId,
                                             @PathVariable UUID deviceId,
-                                            @Valid @RequestBody DeviceDTO deviceDTO) {
-        return ResponseEntity.ok(deviceService.updateById(gatewayId, deviceId, deviceDTO));
+                                            @Valid @RequestBody DeviceWriteDTO deviceWriteDTO) {
+        return ResponseEntity.ok(deviceService.updateById(gatewayId, deviceId, deviceWriteDTO));
     }
 
 

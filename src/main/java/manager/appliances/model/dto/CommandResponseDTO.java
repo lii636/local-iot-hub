@@ -1,4 +1,4 @@
-package manager.appliances.light.model.dto;
+package manager.appliances.model.dto;
 
 import lombok.Value;
 

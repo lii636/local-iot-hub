@@ -14,7 +14,6 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import lombok.extern.slf4j.Slf4j;
 import manager.exception.model.InvalidDeviceCategoryException;
-import manager.exception.model.InvalidSwitchActionException;
 import manager.exception.model.ResourceNotFoundException;
 import manager.exception.model.UnsupportedCommandException;
 import manager.exception.model.UnsupportedConfigurationException;
@@ -24,24 +23,21 @@ import manager.exception.shared.response.ErrorResponseDTO;
 @Slf4j
 public class GlobalExceptionHandler {
 
-    private ResponseEntity<ErrorResponseDTO> warn(String message, HttpStatus status) {
-        ErrorResponseDTO error = new ErrorResponseDTO(message);
+    private ResponseEntity<ErrorResponseDTO> warn(String code, String message, HttpStatus status) {
+        ErrorResponseDTO error = new ErrorResponseDTO(code, message);
         log.warn(error.toString());
         return ResponseEntity.status(status).body(error);
     }
 
-
-    private ResponseEntity<ErrorResponseDTO> warn(Throwable e, HttpStatus status) {
-        return warn(e.getMessage(), status);
+    private ResponseEntity<ErrorResponseDTO> warn(String code, Throwable e, HttpStatus status) {
+        return warn(code, e.getMessage(), status);
     }
 
-
-    private ResponseEntity<ErrorResponseDTO> error(String message, HttpStatus status, Throwable e) {
-        ErrorResponseDTO error = new ErrorResponseDTO(message);
+    private ResponseEntity<ErrorResponseDTO> error(String code, String message, HttpStatus status, Throwable e) {
+        ErrorResponseDTO error = new ErrorResponseDTO(code, message);
         log.error(error.toString(), e);
         return ResponseEntity.status(status).body(error);
     }
-
 
     private String formatValidationErrors(MethodArgumentNotValidException e) {
         return e.getBindingResult().getFieldErrors().stream()
@@ -49,36 +45,38 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining("; "));
     }
 
-
     // 400
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponseDTO> handleValidationException(MethodArgumentNotValidException e) {
-        return warn(formatValidationErrors(e), HttpStatus.BAD_REQUEST);
+        return warn("validation_error", formatValidationErrors(e), HttpStatus.BAD_REQUEST);
     }
-
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponseDTO> handleMalformedBody(HttpMessageNotReadableException e) {
-        return warn("Malformed request body", HttpStatus.BAD_REQUEST);
+        return warn("bad_request", "Malformed request body", HttpStatus.BAD_REQUEST);
     }
-
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponseDTO> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
-        return warn("Invalid parameter value", HttpStatus.BAD_REQUEST);
+        return warn("bad_request", "Invalid parameter value", HttpStatus.BAD_REQUEST);
     }
 
-
-    @ExceptionHandler({
-            InvalidSwitchActionException.class,
-            InvalidDeviceCategoryException.class,
-            UnsupportedCommandException.class,
-            UnsupportedConfigurationException.class
-    })
-    public ResponseEntity<ErrorResponseDTO> handleDomainException(RuntimeException e) {
-        return warn(e, HttpStatus.BAD_REQUEST);
+    @ExceptionHandler(InvalidDeviceCategoryException.class)
+    public ResponseEntity<ErrorResponseDTO> handleInvalidDeviceCategory(InvalidDeviceCategoryException e) {
+        return warn("invalid_category", e, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(UnsupportedCommandException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUnsupportedCommand(UnsupportedCommandException e) {
+        return warn("invalid_command", e, HttpStatus.BAD_REQUEST);
+    }
+
+    // 501
+    @ExceptionHandler(UnsupportedConfigurationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUnsupportedConfiguration(
+            UnsupportedConfigurationException e) {
+        return warn("unsupported_configuration", e, HttpStatus.NOT_IMPLEMENTED);
+    }
 
     // 404
     @ExceptionHandler({
@@ -86,21 +84,18 @@ public class GlobalExceptionHandler {
             NoResourceFoundException.class
     })
     public ResponseEntity<ErrorResponseDTO> handleNotFound(Exception e) {
-        return warn(e, HttpStatus.NOT_FOUND);
+        return warn("not_found", e, HttpStatus.NOT_FOUND);
     }
-
 
     // 405
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponseDTO> handleMethodNotAllowed(HttpRequestMethodNotSupportedException e) {
-        return warn("Method not allowed", HttpStatus.METHOD_NOT_ALLOWED);
+        return warn("method_not_allowed", "Method not allowed", HttpStatus.METHOD_NOT_ALLOWED);
     }
-
 
     // 500
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleUnexpectedException(Exception e) {
-        return error("An unexpected error occurred", HttpStatus.INTERNAL_SERVER_ERROR, e);
+        return error("internal_error", "An unexpected error occurred", HttpStatus.INTERNAL_SERVER_ERROR, e);
     }
-    
 }

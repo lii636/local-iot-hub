@@ -20,19 +20,19 @@ import manager.state.refresh.GatewayRefreshGate;
 import manager.state.refresh.GatewayRefreshWorker;
 import manager.support.TestFixtures;
 
-class DeviceStateRefreshServiceTest {
+class GatewayRefreshServiceTest {
 
     private GatewayService gatewayService;
     private GatewayRefreshGate gate;
     private GatewayRefreshWorker worker;
-    private DeviceStateRefreshService service;
+    private GatewayRefreshService service;
 
     @BeforeEach
     void setUp() {
         gatewayService = org.mockito.Mockito.mock(GatewayService.class);
         gate = org.mockito.Mockito.mock(GatewayRefreshGate.class);
         worker = org.mockito.Mockito.mock(GatewayRefreshWorker.class);
-        service = new DeviceStateRefreshService(gatewayService, gate, worker);
+        service = new GatewayRefreshService(gatewayService, gate, worker);
     }
 
     @Test

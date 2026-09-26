@@ -1,5 +1,5 @@
 package manager.infrastructure.http;
 
 public interface HttpExecutor {
-    CommandResponse get(String url);
-} 
+    HttpResponse get(String url);
+}

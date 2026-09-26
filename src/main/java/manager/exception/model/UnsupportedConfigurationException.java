@@ -1,8 +1,7 @@
 package manager.exception.model;
 
-public class UnsupportedConfigurationException extends RuntimeException {
-    public UnsupportedConfigurationException(String msg){
+public class UnsupportedConfigurationException extends DomainException {
+    public UnsupportedConfigurationException(String msg) {
         super(msg);
     }
-    
 }

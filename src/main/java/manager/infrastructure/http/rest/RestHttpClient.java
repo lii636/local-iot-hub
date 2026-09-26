@@ -6,8 +6,8 @@ import org.springframework.web.client.RestClient;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
-import manager.infrastructure.http.CommandResponse;
 import manager.infrastructure.http.HttpExecutor;
+import manager.infrastructure.http.HttpResponse;
 
 @Component
 public class RestHttpClient implements HttpExecutor {
@@ -21,7 +21,7 @@ public class RestHttpClient implements HttpExecutor {
     }
 
     @Override
-    public CommandResponse get(String url) {
+    public HttpResponse get(String url) {
         Timer.Sample sample = Timer.start(meterRegistry);
         String outcome = "success";
         try {
@@ -29,13 +29,13 @@ public class RestHttpClient implements HttpExecutor {
                     .uri(url)
                     .retrieve()
                     .toEntity(String.class);
-            return new CommandResponse(response.getStatusCode().value(), response.getBody());
+            return new HttpResponse(response.getStatusCode().value(), response.getBody());
         } catch (RuntimeException e) {
             outcome = "error";
             throw e;
         } finally {
             sample.stop(Timer.builder("http.client.requests")
-                    .description("Outbound HTTP calls to gateways")
+                    .description("Outbound HTTP requests")
                     .tag("client", "rest")
                     .tag("outcome", outcome)
                     .register(meterRegistry));

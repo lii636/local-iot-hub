@@ -19,18 +19,17 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import manager.appliances.light.mapper.SwitchCommandMapper;
+import manager.appliances.light.model.attributes.LightSwitchAction;
 import manager.control.model.cmd.TurnOn;
-import manager.control.model.cmd.attributes.SwitchAction;
-import manager.control.model.cmd.mapper.SwitchCommandMapper;
-import manager.control.service.DeviceControlService;
+import manager.control.service.SwitchControlService;
 import manager.device.model.attributes.DeviceCategory;
 import manager.exception.model.InvalidDeviceCategoryException;
-import manager.exception.model.InvalidSwitchActionException;
 import manager.exception.model.ResourceNotFoundException;
 import manager.exception.model.UnsupportedCommandException;
 import manager.exception.model.UnsupportedConfigurationException;
 import manager.exception.shared.GlobalExceptionHandler;
-import manager.infrastructure.http.CommandResponse;
+import manager.infrastructure.http.HttpResponse;
 
 @WebMvcTest(LightController.class)
 @Import(GlobalExceptionHandler.class)
@@ -43,7 +42,7 @@ class LightControllerWebMvcTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private DeviceControlService deviceControlService;
+    private SwitchControlService switchControlService;
 
     @MockitoBean
     private SwitchCommandMapper switchCommandMapper;
@@ -51,9 +50,9 @@ class LightControllerWebMvcTest {
     @Test
     void lightAction_validBody_returns200() throws Exception {
         TurnOn cmd = new TurnOn(Optional.empty());
-        when(switchCommandMapper.toCommand(SwitchAction.TURN_ON, null)).thenReturn(cmd);
-        when(deviceControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
-                .thenReturn(new CommandResponse(200, "OK"));
+        when(switchCommandMapper.toCommand(LightSwitchAction.TURN_ON, null)).thenReturn(cmd);
+        when(switchControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
+                .thenReturn(new HttpResponse(200, "OK"));
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -77,6 +76,7 @@ class LightControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("validation_error"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("switchAction")));
     }
 
@@ -84,7 +84,7 @@ class LightControllerWebMvcTest {
     void lightAction_deviceNotFound_returns404() throws Exception {
         TurnOn cmd = new TurnOn(Optional.empty());
         when(switchCommandMapper.toCommand(any(), any())).thenReturn(cmd);
-        when(deviceControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
+        when(switchControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
                 .thenThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID));
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
@@ -95,14 +95,15 @@ class LightControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("not_found"))
                 .andExpect(jsonPath("$.message").value("Device not found with id: " + DEVICE_ID));
     }
 
     @Test
     void lightAction_unsupportedCommand_returns400() throws Exception {
         TurnOn cmd = new TurnOn(Optional.of(50));
-        when(switchCommandMapper.toCommand(SwitchAction.TURN_ON, 50)).thenReturn(cmd);
-        when(deviceControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
+        when(switchCommandMapper.toCommand(LightSwitchAction.TURN_ON, 50)).thenReturn(cmd);
+        when(switchControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
                 .thenThrow(new UnsupportedCommandException(
                         "Device type SIMPLE_LIGHT does not support level switch"));
 
@@ -115,17 +116,18 @@ class LightControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_command"))
                 .andExpect(jsonPath("$.message")
                         .value("Device type SIMPLE_LIGHT does not support level switch"));
     }
 
     @Test
-    void lightAction_unsupportedConfiguration_returns400() throws Exception {
+    void lightAction_unsupportedConfiguration_returns501() throws Exception {
         TurnOn cmd = new TurnOn(Optional.empty());
-        when(switchCommandMapper.toCommand(SwitchAction.TURN_ON, null)).thenReturn(cmd);
-        when(deviceControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
+        when(switchCommandMapper.toCommand(LightSwitchAction.TURN_ON, null)).thenReturn(cmd);
+        when(switchControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
                 .thenThrow(new UnsupportedConfigurationException(
-                        "No encoder registered for EncoderKey[protocol=MEGA_D, deviceType=DIMMABLE_LIGHT]"));
+                        "No encoder registered for ControlKey[protocol=MEGA_D, deviceType=DIMMABLE_LIGHT]"));
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -134,15 +136,16 @@ class LightControllerWebMvcTest {
                                   "switchAction": "TURN_ON"
                                 }
                                 """))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotImplemented())
+                .andExpect(jsonPath("$.code").value("unsupported_configuration"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("No encoder registered")));
     }
 
     @Test
     void lightAction_invalidDeviceCategory_returns400() throws Exception {
         TurnOn cmd = new TurnOn(Optional.empty());
-        when(switchCommandMapper.toCommand(SwitchAction.TURN_ON, null)).thenReturn(cmd);
-        when(deviceControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
+        when(switchCommandMapper.toCommand(LightSwitchAction.TURN_ON, null)).thenReturn(cmd);
+        when(switchControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
                 .thenThrow(new InvalidDeviceCategoryException(
                         "Device type SIMPLE_LIGHT is not controllable via LIGHT"));
 
@@ -154,23 +157,8 @@ class LightControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_category"))
                 .andExpect(jsonPath("$.message")
                         .value("Device type SIMPLE_LIGHT is not controllable via LIGHT"));
-    }
-
-    @Test
-    void lightAction_invalidSwitchAction_returns400() throws Exception {
-        when(switchCommandMapper.toCommand(SwitchAction.TURN_ON, null))
-                .thenThrow(new InvalidSwitchActionException("Switch action is invalid: TURN_ON"));
-
-        mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_ON"
-                                }
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Switch action is invalid: TURN_ON"));
     }
 }

@@ -1,6 +1,5 @@
 package manager.device.service;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -14,54 +13,36 @@ import manager.device.repository.DeviceRepository;
 import manager.exception.model.ResourceNotFoundException;
 
 /**
- * Naming: {@code find*} = soft singular ({@link Optional});
- * {@code get*} = singular or throw.
+ * Internal level persistence for {@link DeviceService}. Entity types stay in this package;
+ * cross-package callers use {@link DeviceService#applyLevel}.
  */
 @Service
 @AllArgsConstructor
 @Transactional
-public class DeviceLevelService {
+class DeviceLevelService {
 
     private final DeviceLevelRepository deviceLevelRepository;
     private final DeviceRepository deviceRepository;
 
-    public DeviceLevelEntity applyLevel(UUID deviceId, Integer level) throws ResourceNotFoundException {
+    void applyLevel(UUID deviceId, Integer level) throws ResourceNotFoundException {
         if (level == null) {
-            throw new IllegalArgumentException("level must not be null");
+            throw new IllegalStateException("level must not be null");
         }
-        return deviceLevelRepository.findById(deviceId)
-                .map(existing -> {
-                    applyLevelFields(existing, level);
-                    return existing;
-                })
-                .orElseGet(() -> persistNew(requireDevice(deviceId), level));
+        deviceLevelRepository.findById(deviceId)
+                .ifPresentOrElse(
+                        existing -> applyLevelFields(existing, level),
+                        () -> persistNew(requireDevice(deviceId), level));
     }
 
-    public DeviceLevelEntity create(DeviceEntity device) {
-        DeviceLevelEntity level = DeviceLevelEntity.forDevice(managedDevice(device));
-        device.setDeviceLevel(level);
-        return deviceLevelRepository.save(level);
-    }
-
-    public void deleteByDeviceId(UUID deviceId) {
+    void deleteByDeviceId(UUID deviceId) {
         deviceLevelRepository.deleteOneByDeviceId(deviceId);
     }
 
-    public Optional<DeviceLevelEntity> findByDeviceId(UUID deviceId) {
-        return deviceLevelRepository.findById(deviceId);
-    }
-
-    public DeviceLevelEntity getByDeviceId(UUID deviceId) throws ResourceNotFoundException {
-        return deviceLevelRepository.findById(deviceId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Missing device_level row for device: " + deviceId));
-    }
-
-    private DeviceLevelEntity persistNew(DeviceEntity device, Integer level) {
+    private void persistNew(DeviceEntity device, Integer level) {
         DeviceLevelEntity entity = DeviceLevelEntity.forDevice(managedDevice(device));
         applyLevelFields(entity, level);
         device.setDeviceLevel(entity);
-        return deviceLevelRepository.save(entity);
+        deviceLevelRepository.save(entity);
     }
 
     private DeviceEntity requireDevice(UUID deviceId) throws ResourceNotFoundException {

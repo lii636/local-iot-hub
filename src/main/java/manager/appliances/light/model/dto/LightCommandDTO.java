@@ -2,14 +2,13 @@ package manager.appliances.light.model.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Value;
-import manager.control.model.cmd.attributes.SwitchAction;
+import manager.appliances.light.model.attributes.LightSwitchAction;
 
 @Value
 public class LightCommandDTO {
 
     @NotNull
-    SwitchAction switchAction;
+    LightSwitchAction switchAction;
 
     Integer brightness;
-
 }

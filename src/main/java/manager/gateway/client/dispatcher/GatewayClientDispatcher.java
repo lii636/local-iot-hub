@@ -11,27 +11,29 @@ import manager.gateway.client.GatewayClient;
 import manager.gateway.client.payload.EncodedCommand;
 import manager.gateway.model.attributes.Protocol;
 import manager.gateway.model.dto.GatewayConnection;
-import manager.infrastructure.http.CommandResponse;
+import manager.infrastructure.http.HttpResponse;
 
 @Component
 public class GatewayClientDispatcher {
     private final Map<Protocol, GatewayClient> clients;
 
     public GatewayClientDispatcher(List<GatewayClient> clientList) {
-        Map<Protocol, GatewayClient> copyMap = new HashMap<>();
+        Map<Protocol, GatewayClient> registry = new HashMap<>();
         for (GatewayClient client : clientList) {
-            copyMap.put(client.protocol(), client);
+            Protocol key = client.protocol();
+            if (registry.put(key, client) != null) {
+                throw new IllegalStateException("Duplicate gateway client registered for " + key);
+            }
         }
-        this.clients = Map.copyOf(copyMap);
+        this.clients = Map.copyOf(registry);
     }
 
-    public CommandResponse exec(GatewayConnection gateway, EncodedCommand encodedCommand) {
-        GatewayClient client = clients.get(gateway.protocol());
+    public HttpResponse exec(GatewayConnection gateway, EncodedCommand encodedCommand) {
+        Protocol key = gateway.protocol();
+        GatewayClient client = clients.get(key);
         if (client == null) {
-            throw new UnsupportedConfigurationException(
-                    "No gateway client for protocol: " + gateway.protocol());
+            throw new UnsupportedConfigurationException("No gateway client registered for " + key);
         }
-
         return client.exec(gateway, encodedCommand);
     }
 }

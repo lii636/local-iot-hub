@@ -10,7 +10,7 @@ import manager.state.refresh.GatewayRefreshWorker;
 
 @Service
 @AllArgsConstructor
-public class DeviceStateRefreshService {
+public class GatewayRefreshService {
 
     private final GatewayService gatewayService;
     private final GatewayRefreshGate gate;

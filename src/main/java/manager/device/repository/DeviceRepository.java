@@ -22,9 +22,7 @@ public interface DeviceRepository extends JpaRepository<DeviceEntity, UUID> {
     @EntityGraph(attributePaths = "deviceLevel")
     Optional<DeviceEntity> findByIdAndGatewayId(UUID deviceId, UUID gatewayId);
 
-    Optional<DeviceEntity> findByName(String name);
-
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("delete from DeviceEntity d where d.id = :deviceId and d.gateway.id = :gatewayId")
+    @Query("delete from DeviceEntity d where d.id = :deviceId and d.gatewayId = :gatewayId")
     int deleteOneByIdAndGatewayId(@Param("deviceId") UUID deviceId, @Param("gatewayId") UUID gatewayId);
 }

@@ -5,28 +5,38 @@ import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import manager.infrastructure.executor.AppTaskExecutor;
+import manager.gateway.event.GatewayRefreshClearedEvent;
+import manager.infrastructure.executor.AppExecutor;
 
 @Slf4j
 @Component
-@AllArgsConstructor 
 public class GatewayRefreshGate {
 
-    private static final Duration SUCCESS_COOLDOWN = Duration.ofSeconds(10);
-    private static final Duration INITIAL_BACKOFF = Duration.ofSeconds(5);
-    private static final Duration MAX_BACKOFF = Duration.ofSeconds(60);
-
-    private final AppTaskExecutor executor;
+    private final AppExecutor executor;
+    private final Duration successCooldown;
+    private final Duration initialBackoff;
+    private final Duration maxBackoff;
 
     private final ConcurrentHashMap<UUID, Object> inFlight = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, Instant> lastSuccess = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, Instant> backoffUntil = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, Duration> backoffDuration = new ConcurrentHashMap<>();
 
+    public GatewayRefreshGate(
+            AppExecutor executor,
+            @Value("${app.state.refresh.success-cooldown:10s}") Duration successCooldown,
+            @Value("${app.state.refresh.initial-backoff:5s}") Duration initialBackoff,
+            @Value("${app.state.refresh.max-backoff:60s}") Duration maxBackoff) {
+        this.executor = executor;
+        this.successCooldown = successCooldown;
+        this.initialBackoff = initialBackoff;
+        this.maxBackoff = maxBackoff;
+    }
 
     public boolean trySubmit(UUID gatewayId, boolean force, Runnable task) {
         if (!force && (withinSuccessCooldown(gatewayId) || inBackoff(gatewayId))) {
@@ -57,12 +67,24 @@ public class GatewayRefreshGate {
         return true;
     }
 
+    public void evict(UUID gatewayId) {
+        lastSuccess.remove(gatewayId);
+        backoffUntil.remove(gatewayId);
+        backoffDuration.remove(gatewayId);
+        inFlight.remove(gatewayId);
+    }
+
+    @EventListener
+    public void onGatewayRefreshCleared(GatewayRefreshClearedEvent event) {
+        evict(event.gatewayId());
+    }
+
     private boolean withinSuccessCooldown(UUID gatewayId) {
         Instant successAt = lastSuccess.get(gatewayId);
         if (successAt == null) {
             return false;
         }
-        return Duration.between(successAt, Instant.now()).compareTo(SUCCESS_COOLDOWN) < 0;
+        return Duration.between(successAt, Instant.now()).compareTo(successCooldown) < 0;
     }
 
     private boolean inBackoff(UUID gatewayId) {
@@ -72,9 +94,9 @@ public class GatewayRefreshGate {
 
     private void registerBackoff(UUID gatewayId) {
         Duration previous = backoffDuration.get(gatewayId);
-        Duration next = previous == null ? INITIAL_BACKOFF : previous.multipliedBy(2);
-        if (next.compareTo(MAX_BACKOFF) > 0) {
-            next = MAX_BACKOFF;
+        Duration next = previous == null ? initialBackoff : previous.multipliedBy(2);
+        if (next.compareTo(maxBackoff) > 0) {
+            next = maxBackoff;
         }
         backoffDuration.put(gatewayId, next);
         backoffUntil.put(gatewayId, Instant.now().plus(next));

@@ -15,7 +15,7 @@ import manager.gateway.client.GatewayClient;
 import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.gateway.model.dto.GatewayConnection;
-import manager.infrastructure.http.CommandResponse;
+import manager.infrastructure.http.HttpResponse;
 import manager.support.TestFixtures;
 
 class GatewayClientDispatcherTest {
@@ -27,7 +27,7 @@ class GatewayClientDispatcherTest {
 
         GatewayConnection gateway = TestFixtures.gatewayConnection();
         MegaDCmdPayload payload = new MegaDCmdPayload("?cmd=1:2");
-        CommandResponse expected = new CommandResponse(200, "OK");
+        HttpResponse expected = new HttpResponse(200, "OK");
         when(megaDClient.exec(gateway, payload)).thenReturn(expected);
 
         GatewayClientDispatcher dispatcher = new GatewayClientDispatcher(List.of(megaDClient));
@@ -43,6 +43,6 @@ class GatewayClientDispatcherTest {
 
         assertThatThrownBy(() -> dispatcher.exec(gateway, new MegaDCmdPayload("1:1")))
                 .isInstanceOf(UnsupportedConfigurationException.class)
-                .hasMessageContaining("No gateway client for protocol");
+                .hasMessageContaining("No gateway client registered for");
     }
 }

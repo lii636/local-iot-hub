@@ -33,12 +33,21 @@ export interface DeviceDTO {
   lastNonZeroLevel?: number | null;
 }
 
+export interface DeviceWriteDTO {
+  id?: string | null;
+  type: DeviceType;
+  name: string;
+  port: number;
+  room?: string | null;
+}
+
 export interface DevicePatchDTO {
   type?: DeviceType | null;
   name?: string | null;
   port?: number | null;
   room?: string | null;
 }
+
 
 export interface LightCommandDTO {
   switchAction: SwitchAction;
@@ -51,6 +60,7 @@ export interface CommandResponseDTO {
 }
 
 export interface ErrorResponseDTO {
+  code: string;
   message: string;
   timestamp: string;
 }

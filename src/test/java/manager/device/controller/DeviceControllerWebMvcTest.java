@@ -23,6 +23,7 @@ import manager.exception.model.ResourceNotFoundException;
 import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
 import manager.device.model.dto.DeviceDTO;
+import manager.device.model.dto.DeviceWriteDTO;
 import manager.device.service.DeviceService;
 import manager.exception.shared.GlobalExceptionHandler;
 
@@ -51,7 +52,7 @@ class DeviceControllerWebMvcTest {
                 DeviceState.UNKNOWN,
                 null,
                 null);
-        when(deviceService.create(eq(GATEWAY_ID), any(DeviceDTO.class))).thenReturn(created);
+        when(deviceService.create(eq(GATEWAY_ID), any(DeviceWriteDTO.class))).thenReturn(created);
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
                         .contentType(MediaType.APPLICATION_JSON)

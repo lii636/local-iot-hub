@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import manager.control.encoder.key.EncoderKey;
+import manager.control.key.ControlKey;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.device.model.DeviceControlModel;
@@ -29,7 +29,7 @@ class MegaDSimpleLightEncoderTest {
 
     @Test
     void key_isMegaDSimpleLight() {
-        assertThat(encoder.key()).isEqualTo(new EncoderKey(Protocol.MEGA_D, DeviceType.SIMPLE_LIGHT));
+        assertThat(encoder.key()).isEqualTo(new ControlKey(Protocol.MEGA_D, DeviceType.SIMPLE_LIGHT));
     }
 
     @Test

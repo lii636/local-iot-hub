@@ -1,5 +1,6 @@
 package manager.device.model.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -7,8 +8,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -17,7 +16,6 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
-import manager.gateway.model.entity.GatewayEntity;
 
 import java.util.UUID;
 
@@ -33,9 +31,8 @@ public class DeviceEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "gateway_id", nullable = false)
-    private GatewayEntity gateway;
+    @Column(name = "gateway_id", nullable = false)
+    private UUID gatewayId;
 
     @Enumerated(EnumType.STRING)
     private DeviceType type;

@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
-import manager.control.encoder.key.EncoderKey;
+import manager.control.key.ControlKey;
 import manager.control.model.cmd.SwitchCommand;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
@@ -21,8 +21,8 @@ public class MegaDDimmableLightCommandValidator implements CommandValidator {
     private static final int MAX_LEVEL = 255;
 
     @Override
-    public EncoderKey key() {
-        return new EncoderKey(Protocol.MEGA_D, DeviceType.DIMMABLE_LIGHT);
+    public ControlKey key() {
+        return new ControlKey(Protocol.MEGA_D, DeviceType.DIMMABLE_LIGHT);
     }
 
     @Override

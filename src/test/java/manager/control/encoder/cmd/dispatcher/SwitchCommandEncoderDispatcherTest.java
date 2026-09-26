@@ -17,12 +17,12 @@ import manager.exception.model.UnsupportedConfigurationException;
 import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.support.TestFixtures;
 
-class CommandEncoderDispatcherTest {
+class SwitchCommandEncoderDispatcherTest {
 
     @Test
     void encode_delegatesToRegisteredEncoder() {
-        CommandEncoderDispatcher dispatcher =
-                new CommandEncoderDispatcher(List.of(new MegaDSimpleLightEncoder()));
+        SwitchCommandEncoderDispatcher dispatcher =
+                new SwitchCommandEncoderDispatcher(List.of(new MegaDSimpleLightEncoder()));
         DeviceControlModel device = TestFixtures.simpleLightControl(7);
 
         assertThat(dispatcher.encode(device, new TurnOff()))
@@ -31,7 +31,7 @@ class CommandEncoderDispatcherTest {
 
     @Test
     void encode_missingKey_throwsUnsupportedConfiguration() {
-        CommandEncoderDispatcher dispatcher = new CommandEncoderDispatcher(List.of());
+        SwitchCommandEncoderDispatcher dispatcher = new SwitchCommandEncoderDispatcher(List.of());
         DeviceControlModel device = TestFixtures.simpleLightControl(7);
 
         assertThatThrownBy(() -> dispatcher.encode(device, new TurnOn(Optional.empty())))
@@ -41,7 +41,7 @@ class CommandEncoderDispatcherTest {
 
     @Test
     void encode_dimmable_delegatesToDimmableEncoder() {
-        CommandEncoderDispatcher dispatcher = new CommandEncoderDispatcher(List.of(
+        SwitchCommandEncoderDispatcher dispatcher = new SwitchCommandEncoderDispatcher(List.of(
                 new MegaDSimpleLightEncoder(),
                 new MegaDDimmableLightEncoder()));
         DeviceControlModel device = TestFixtures.dimmableLightControl(7);

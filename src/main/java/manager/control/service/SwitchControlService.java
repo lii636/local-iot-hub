@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import lombok.AllArgsConstructor;
-import manager.control.encoder.cmd.dispatcher.CommandEncoderDispatcher;
+import manager.control.encoder.cmd.dispatcher.SwitchCommandEncoderDispatcher;
 import manager.control.model.cmd.SwitchCommand;
 import manager.control.service.component.validation.DeviceCommandValidator;
 import manager.device.model.DeviceControlModel;
@@ -19,27 +19,27 @@ import manager.gateway.client.dispatcher.GatewayClientDispatcher;
 import manager.gateway.client.payload.EncodedCommand;
 import manager.gateway.model.dto.GatewayConnection;
 import manager.gateway.service.GatewayService;
-import manager.infrastructure.http.CommandResponse;
+import manager.infrastructure.http.HttpResponse;
 
 @Service
 @AllArgsConstructor
-public class DeviceControlService {
+public class SwitchControlService {
 
     private final DeviceService deviceService;
     private final GatewayService gatewayService;
     private final DeviceCommandValidator deviceCommandValidator;
-    private final CommandEncoderDispatcher commandEncoderDispatcher;
+    private final SwitchCommandEncoderDispatcher switchCommandEncoderDispatcher;
     private final GatewayClientDispatcher gatewayClientDispatcher;
 
-    public CommandResponse exec(
+    public HttpResponse exec(
             UUID gatewayId, UUID deviceId, SwitchCommand cmd, DeviceCategory category)
             throws ResourceNotFoundException,
-            InvalidDeviceCategoryException,
-            UnsupportedCommandException,
-            UnsupportedConfigurationException {
+                    InvalidDeviceCategoryException,
+                    UnsupportedCommandException,
+                    UnsupportedConfigurationException {
         DeviceControlModel device = deviceService.getForControl(gatewayId, deviceId);
         deviceCommandValidator.validate(device, cmd, category);
-        EncodedCommand encodedCommand = commandEncoderDispatcher.encode(device, cmd);
+        EncodedCommand encodedCommand = switchCommandEncoderDispatcher.encode(device, cmd);
         GatewayConnection connection = gatewayService.getConnection(gatewayId);
         return gatewayClientDispatcher.exec(connection, encodedCommand);
     }

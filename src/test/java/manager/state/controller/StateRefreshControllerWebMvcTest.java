@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import manager.state.service.DeviceStateRefreshService;
+import manager.state.service.GatewayRefreshService;
 import manager.exception.shared.GlobalExceptionHandler;
 
 @WebMvcTest(StateRefreshController.class)
@@ -22,14 +22,14 @@ class StateRefreshControllerWebMvcTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private DeviceStateRefreshService deviceStateRefreshService;
+    private GatewayRefreshService gatewayRefreshService;
 
     @Test
     void refresh_returns202() throws Exception {
         mockMvc.perform(post("/state/refresh"))
                 .andExpect(status().isAccepted());
 
-        verify(deviceStateRefreshService).requestRefresh(false);
+        verify(gatewayRefreshService).requestRefresh(false);
     }
 
     @Test
@@ -37,7 +37,7 @@ class StateRefreshControllerWebMvcTest {
         mockMvc.perform(post("/state/refresh").param("force", "true"))
                 .andExpect(status().isAccepted());
 
-        verify(deviceStateRefreshService).requestRefresh(true);
+        verify(gatewayRefreshService).requestRefresh(true);
     }
 
     @Test
@@ -45,6 +45,6 @@ class StateRefreshControllerWebMvcTest {
         mockMvc.perform(post("/state/refresh"))
                 .andExpect(status().isAccepted());
 
-        verify(deviceStateRefreshService).requestRefresh(false);
+        verify(gatewayRefreshService).requestRefresh(false);
     }
 }

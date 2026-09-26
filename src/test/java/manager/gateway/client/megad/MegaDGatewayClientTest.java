@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.gateway.model.dto.GatewayConnection;
-import manager.infrastructure.http.CommandResponse;
+import manager.infrastructure.http.HttpResponse;
 import manager.infrastructure.http.HttpExecutor;
 import manager.support.TestFixtures;
 
@@ -35,7 +35,7 @@ class MegaDGatewayClientTest {
     void exec_buildsMegaDUrlAndDelegates() {
         GatewayConnection gateway = TestFixtures.gatewayConnection("10.0.0.1", "sec");
         MegaDCmdPayload payload = new MegaDCmdPayload("?cmd=1:2");
-        CommandResponse expected = new CommandResponse(200, "OK");
+        HttpResponse expected = new HttpResponse(200, "OK");
         when(httpExecutor.get("http://10.0.0.1/sec/?cmd=1:2")).thenReturn(expected);
 
         assertThat(client.exec(gateway, payload)).isEqualTo(expected);
@@ -45,7 +45,7 @@ class MegaDGatewayClientTest {
     @Test
     void exec_statusAll_buildsCmdAllUrl() {
         GatewayConnection gateway = TestFixtures.gatewayConnection("10.0.0.1", "sec");
-        CommandResponse expected = new CommandResponse(200, "OFF;ON");
+        HttpResponse expected = new HttpResponse(200, "OFF;ON");
         when(httpExecutor.get("http://10.0.0.1/sec/?cmd=all")).thenReturn(expected);
 
         assertThat(client.exec(gateway, MegaDCmdPayload.statusAll())).isEqualTo(expected);

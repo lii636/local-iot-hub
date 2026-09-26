@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import manager.appliances.light.model.dto.CommandResponseDTO;
+import manager.appliances.light.mapper.SwitchCommandMapper;
 import manager.appliances.light.model.dto.LightCommandDTO;
+import manager.appliances.model.dto.CommandResponseDTO;
 import manager.control.model.cmd.SwitchCommand;
-import manager.control.model.cmd.mapper.SwitchCommandMapper;
-import manager.control.service.DeviceControlService;
+import manager.control.service.SwitchControlService;
 import manager.device.model.attributes.DeviceCategory;
-import manager.infrastructure.http.CommandResponse;
+import manager.infrastructure.http.HttpResponse;
 
 @RestController
 @AllArgsConstructor
@@ -25,7 +25,7 @@ import manager.infrastructure.http.CommandResponse;
 public class LightController {
 
     private final SwitchCommandMapper switchCommandMapper;
-    private final DeviceControlService deviceControlService;
+    private final SwitchControlService switchControlService;
 
     @PostMapping("/{deviceId}")
     public ResponseEntity<CommandResponseDTO> lightAction(
@@ -34,8 +34,8 @@ public class LightController {
             @RequestBody @Valid LightCommandDTO lightCommandDTO) {
         SwitchCommand cmd = switchCommandMapper.toCommand(
                 lightCommandDTO.getSwitchAction(), lightCommandDTO.getBrightness());
-        CommandResponse response =
-                deviceControlService.exec(gatewayId, deviceId, cmd, DeviceCategory.LIGHT);
+        HttpResponse response =
+                switchControlService.exec(gatewayId, deviceId, cmd, DeviceCategory.LIGHT);
         return ResponseEntity.ok(new CommandResponseDTO(response.statusCode(), response.body()));
     }
 }

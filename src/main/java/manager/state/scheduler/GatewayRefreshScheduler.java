@@ -7,28 +7,28 @@ import org.springframework.stereotype.Component;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import manager.state.service.DeviceStateRefreshService;
+import manager.state.service.GatewayRefreshService;
 
 @Slf4j
 @Component
 @AllArgsConstructor
-public class DeviceStateRefreshScheduler {
+public class GatewayRefreshScheduler {
 
-    private final DeviceStateRefreshService deviceStateRefreshService;
+    private final GatewayRefreshService gatewayRefreshService;
 
     @EventListener(ApplicationReadyEvent.class)
     public void onStartup() {
         try {
-            deviceStateRefreshService.requestRefresh(false);
+            gatewayRefreshService.requestRefresh(false);
         } catch (RuntimeException e) {
             log.warn("Startup state refresh failed", e);
         }
     }
 
-    @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(cron = "${app.state.refresh.cron:0 0 * * * *}")
     public void hourly() {
         try {
-            deviceStateRefreshService.requestRefresh(false);
+            gatewayRefreshService.requestRefresh(false);
         } catch (RuntimeException e) {
             log.warn("Hourly state refresh failed", e);
         }

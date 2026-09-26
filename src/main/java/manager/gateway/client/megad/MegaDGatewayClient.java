@@ -8,7 +8,7 @@ import manager.gateway.client.payload.EncodedCommand;
 import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.gateway.model.dto.GatewayConnection;
-import manager.infrastructure.http.CommandResponse;
+import manager.infrastructure.http.HttpResponse;
 import manager.infrastructure.http.HttpExecutor;
 
 @Component
@@ -23,7 +23,7 @@ public class MegaDGatewayClient implements GatewayClient {
     }
 
     @Override
-    public CommandResponse exec(GatewayConnection gateway, EncodedCommand encodedCommand) {
+    public HttpResponse exec(GatewayConnection gateway, EncodedCommand encodedCommand) {
         return switch (encodedCommand) {
             case MegaDCmdPayload cmd -> httpExecutor.get(MegaDUrl.of(gateway, cmd.path()));
         };

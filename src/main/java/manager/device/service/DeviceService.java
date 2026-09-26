@@ -14,17 +14,18 @@ import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
 import manager.device.model.dto.DeviceDTO;
 import manager.device.model.dto.DevicePatchDTO;
+import manager.device.model.dto.DeviceWriteDTO;
 import manager.device.model.entity.DeviceEntity;
 import manager.device.model.mapper.DeviceMapper;
 import manager.device.repository.DeviceRepository;
 import manager.exception.model.ResourceNotFoundException;
-import manager.gateway.model.entity.GatewayEntity;
+import manager.gateway.model.attributes.Protocol;
 import manager.gateway.service.GatewayService;
 
 /**
  * Naming: {@code find*} = lists/queries (empty OK);
  * {@code get*} = singular API/model or throw.
- * Parent gateway checks use {@link GatewayService#requireExists}/{@link GatewayService#requireManaged}.
+ * Parent gateway checks use {@link GatewayService#requireExists}.
  */
 @Service
 @AllArgsConstructor
@@ -37,10 +38,10 @@ public class DeviceService {
     private final DeviceLevelService deviceLevelService;
 
 
-    public DeviceDTO create(UUID gatewayId, DeviceDTO deviceDTO) throws ResourceNotFoundException {
-        GatewayEntity gateway = gatewayService.requireManaged(gatewayId);
-        DeviceEntity entity = deviceMapper.toEntity(deviceDTO);
-        entity.setGateway(gateway);
+    public DeviceDTO create(UUID gatewayId, DeviceWriteDTO deviceWriteDTO) throws ResourceNotFoundException {
+        gatewayService.requireExists(gatewayId);
+        DeviceEntity entity = deviceMapper.toEntity(deviceWriteDTO);
+        entity.setGatewayId(gatewayId);
         entity.setState(DeviceState.UNKNOWN);
         DeviceEntity saved = deviceRepository.save(entity);
         return deviceMapper.toDTO(saved);
@@ -69,15 +70,17 @@ public class DeviceService {
 
 
     public DeviceControlModel getForControl(UUID gatewayId, UUID deviceId) throws ResourceNotFoundException {
-        return toControlModel(requireByIdAndGateway(deviceId, gatewayId));
+        DeviceEntity entity = requireByIdAndGateway(deviceId, gatewayId);
+        Protocol protocol = gatewayService.getById(gatewayId).getProtocol();
+        return toControlModel(entity, protocol);
     }
 
 
-    public DeviceDTO updateById(UUID gatewayId, UUID deviceId, DeviceDTO deviceDTO)
+    public DeviceDTO updateById(UUID gatewayId, UUID deviceId, DeviceWriteDTO deviceWriteDTO)
             throws ResourceNotFoundException {
         DeviceEntity entity = requireByIdAndGateway(deviceId, gatewayId);
         DeviceType typeBeforeUpdate = entity.getType();
-        deviceMapper.updateEntityFromDto(deviceDTO, entity);
+        deviceMapper.updateEntityFromWriteDto(deviceWriteDTO, entity);
         applyLevelSideEffectsAfterTypeChange(entity, typeBeforeUpdate);
         return deviceMapper.toDTO(deviceRepository.save(entity));
     }
@@ -134,11 +137,11 @@ public class DeviceService {
     }
 
 
-    private static DeviceControlModel toControlModel(DeviceEntity entity) {
+    private static DeviceControlModel toControlModel(DeviceEntity entity, Protocol protocol) {
         return new DeviceControlModel(
                 entity.getId(),
-                entity.getGateway().getId(),
-                entity.getGateway().getProtocol(),
+                entity.getGatewayId(),
+                protocol,
                 entity.getType(),
                 entity.getPort(),
                 entity.getState());
