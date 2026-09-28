@@ -14,7 +14,7 @@ import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceCategory;
 import manager.support.TestFixtures;
 
-class DeviceCommandValidatorTest {
+class DeviceCommandValidatorMockTest {
 
     private DeviceCapabilityValidator deviceCapabilityValidator;
     private CommandValidatorDispatcher commandValidatorDispatcher;

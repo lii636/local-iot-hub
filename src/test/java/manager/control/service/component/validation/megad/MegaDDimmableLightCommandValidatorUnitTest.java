@@ -14,7 +14,7 @@ import manager.device.model.DeviceControlModel;
 import manager.exception.model.UnsupportedCommandException;
 import manager.support.TestFixtures;
 
-class MegaDDimmableLightCommandValidatorTest {
+class MegaDDimmableLightCommandValidatorUnitTest {
 
     private MegaDDimmableLightCommandValidator validator;
     private DeviceControlModel device;
@@ -28,6 +28,14 @@ class MegaDDimmableLightCommandValidatorTest {
     @Test
     void validate_turnOnWithLevel_inRange_allows() {
         assertThatCode(() -> validator.validate(device, new TurnOn(Optional.of(50))))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void validate_turnOnWithLevel_boundsInclusive_allows() {
+        assertThatCode(() -> validator.validate(device, new TurnOn(Optional.of(0))))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> validator.validate(device, new TurnOn(Optional.of(255))))
                 .doesNotThrowAnyException();
     }
 

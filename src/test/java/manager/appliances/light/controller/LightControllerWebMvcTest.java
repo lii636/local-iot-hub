@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import manager.appliances.light.mapper.SwitchCommandMapper;
 import manager.appliances.light.model.attributes.LightSwitchAction;
+import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 import manager.control.service.SwitchControlService;
 import manager.device.model.attributes.DeviceCategory;
@@ -64,6 +65,68 @@ class LightControllerWebMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statusCode").value(200))
                 .andExpect(jsonPath("$.body").value("OK"));
+    }
+
+    @Test
+    void lightAction_turnOff_returns200() throws Exception {
+        TurnOff cmd = new TurnOff();
+        when(switchCommandMapper.toCommand(LightSwitchAction.TURN_OFF, null)).thenReturn(cmd);
+        when(switchControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
+                .thenReturn(new HttpResponse(200, "OK"));
+
+        mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "switchAction": "TURN_OFF"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statusCode").value(200))
+                .andExpect(jsonPath("$.body").value("OK"));
+    }
+
+    @Test
+    void lightAction_gatewayNon2xx_returnsSameHttpStatus() throws Exception {
+        TurnOn cmd = new TurnOn(Optional.empty());
+        when(switchCommandMapper.toCommand(LightSwitchAction.TURN_ON, null)).thenReturn(cmd);
+        when(switchControlService.exec(eq(GATEWAY_ID), eq(DEVICE_ID), eq(cmd), eq(DeviceCategory.LIGHT)))
+                .thenReturn(new HttpResponse(502, "Bad Gateway"));
+
+        mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "switchAction": "TURN_ON"
+                                }
+                                """))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.statusCode").value(502))
+                .andExpect(jsonPath("$.body").value("Bad Gateway"));
+    }
+
+    @Test
+    void lightAction_unknownSwitchAction_returns400() throws Exception {
+        mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "switchAction": "NOT_A_REAL_ACTION"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("bad_request"))
+                .andExpect(jsonPath("$.message").value("Malformed request body"));
+    }
+
+    @Test
+    void lightAction_malformedJson_returns400() throws Exception {
+        mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ not-json }"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("bad_request"))
+                .andExpect(jsonPath("$.message").value("Malformed request body"));
     }
 
     @Test

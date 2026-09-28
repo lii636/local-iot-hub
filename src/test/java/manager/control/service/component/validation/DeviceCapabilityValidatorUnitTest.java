@@ -20,7 +20,7 @@ import manager.exception.model.UnsupportedConfigurationException;
 import manager.gateway.model.attributes.Protocol;
 import manager.support.TestFixtures;
 
-class DeviceCapabilityValidatorTest {
+class DeviceCapabilityValidatorUnitTest {
 
     private DeviceCapabilityValidator validator;
 

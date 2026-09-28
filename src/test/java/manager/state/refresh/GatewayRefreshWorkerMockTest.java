@@ -17,7 +17,7 @@ import manager.gateway.client.status.dispatcher.GatewayStatusDispatcher;
 import manager.gateway.model.dto.GatewayConnection;
 import manager.support.TestFixtures;
 
-class GatewayRefreshWorkerTest {
+class GatewayRefreshWorkerMockTest {
 
     private GatewayStatusDispatcher gatewayStatusDispatcher;
     private DeviceService deviceService;

@@ -18,7 +18,7 @@ import manager.gateway.model.attributes.Protocol;
 import manager.gateway.model.dto.GatewayConnection;
 import manager.support.TestFixtures;
 
-class GatewayStatusDispatcherTest {
+class GatewayStatusDispatcherMockTest {
 
     @Test
     void readStatus_delegatesToRegisteredReader() {
@@ -43,5 +43,17 @@ class GatewayStatusDispatcherTest {
         assertThatThrownBy(() -> dispatcher.readStatus(gateway))
                 .isInstanceOf(UnsupportedConfigurationException.class)
                 .hasMessageContaining("No status reader registered for");
+    }
+
+    @Test
+    void constructor_duplicateProtocol_throwsIllegalState() {
+        GatewayStatusReader first = mock(GatewayStatusReader.class);
+        GatewayStatusReader second = mock(GatewayStatusReader.class);
+        when(first.protocol()).thenReturn(Protocol.MEGA_D);
+        when(second.protocol()).thenReturn(Protocol.MEGA_D);
+
+        assertThatThrownBy(() -> new GatewayStatusDispatcher(List.of(first, second)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Duplicate status reader registered for");
     }
 }

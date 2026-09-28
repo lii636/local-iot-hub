@@ -16,7 +16,7 @@ import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.support.TestFixtures;
 
-class MegaDDimmableLightEncoderTest {
+class MegaDDimmableLightEncoderUnitTest {
 
     private MegaDDimmableLightEncoder encoder;
     private DeviceControlModel device;
@@ -36,6 +36,14 @@ class MegaDDimmableLightEncoderTest {
     void encode_turnOnWithLevel_usesPtAndLevelParam() {
         assertThat(encoder.encode(device, new TurnOn(Optional.of(80))))
                 .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=80"));
+    }
+
+    @Test
+    void encode_turnOnAtBounds_usesPtAndLevelParam() {
+        assertThat(encoder.encode(device, new TurnOn(Optional.of(0))))
+                .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=0"));
+        assertThat(encoder.encode(device, new TurnOn(Optional.of(255))))
+                .isEqualTo(new MegaDCmdPayload("?pt=2&pwm=255"));
     }
 
     @Test

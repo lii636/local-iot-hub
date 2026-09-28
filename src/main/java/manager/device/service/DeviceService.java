@@ -65,11 +65,13 @@ public class DeviceService {
 
 
     public DeviceDTO getById(UUID gatewayId, UUID deviceId) throws ResourceNotFoundException {
+        gatewayService.requireExists(gatewayId);
         return deviceMapper.toDTO(requireByIdAndGateway(deviceId, gatewayId));
     }
 
 
     public DeviceControlModel getForControl(UUID gatewayId, UUID deviceId) throws ResourceNotFoundException {
+        gatewayService.requireExists(gatewayId);
         DeviceEntity entity = requireByIdAndGateway(deviceId, gatewayId);
         Protocol protocol = gatewayService.getById(gatewayId).getProtocol();
         return toControlModel(entity, protocol);
@@ -78,6 +80,7 @@ public class DeviceService {
 
     public DeviceDTO updateById(UUID gatewayId, UUID deviceId, DeviceWriteDTO deviceWriteDTO)
             throws ResourceNotFoundException {
+        gatewayService.requireExists(gatewayId);
         DeviceEntity entity = requireByIdAndGateway(deviceId, gatewayId);
         DeviceType typeBeforeUpdate = entity.getType();
         deviceMapper.updateEntityFromWriteDto(deviceWriteDTO, entity);
@@ -88,6 +91,7 @@ public class DeviceService {
 
     public DeviceDTO partialUpdateById(UUID gatewayId, UUID deviceId, DevicePatchDTO devicePatchDTO)
             throws ResourceNotFoundException {
+        gatewayService.requireExists(gatewayId);
         DeviceEntity entity = requireByIdAndGateway(deviceId, gatewayId);
         DeviceType typeBeforeUpdate = entity.getType();
         deviceMapper.updateEntityFromPatchDto(devicePatchDTO, entity);
@@ -97,6 +101,7 @@ public class DeviceService {
 
 
     public void delete(UUID gatewayId, UUID deviceId) throws ResourceNotFoundException {
+        gatewayService.requireExists(gatewayId);
         if (deviceRepository.deleteOneByIdAndGatewayId(deviceId, gatewayId) == 0) {
             throw new ResourceNotFoundException("Device not found with id: " + deviceId);
         }

@@ -2,9 +2,11 @@ package manager.exception.shared;
 
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -79,18 +81,32 @@ public class GlobalExceptionHandler {
     }
 
     // 404
-    @ExceptionHandler({
-            ResourceNotFoundException.class,
-            NoResourceFoundException.class
-    })
-    public ResponseEntity<ErrorResponseDTO> handleNotFound(Exception e) {
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleResourceNotFound(ResourceNotFoundException e) {
         return warn("not_found", e, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleNoResourceFound(NoResourceFoundException e) {
+        return warn("not_found", "Resource not found", HttpStatus.NOT_FOUND);
     }
 
     // 405
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponseDTO> handleMethodNotAllowed(HttpRequestMethodNotSupportedException e) {
         return warn("method_not_allowed", "Method not allowed", HttpStatus.METHOD_NOT_ALLOWED);
+    }
+
+    // 409
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDataIntegrity(DataIntegrityViolationException e) {
+        return warn("conflict", "Resource conflict", HttpStatus.CONFLICT);
+    }
+
+    // 415
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException e) {
+        return warn("unsupported_media_type", "Unsupported media type", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     // 500

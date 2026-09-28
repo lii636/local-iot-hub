@@ -23,16 +23,24 @@ public class PortReadingApplier {
 
     public void applyAll(List<DeviceRefreshModel> devices, List<PortReading> readings) {
         Map<Integer, DeviceRefreshModel> byPort = indexByPort(devices);
+        int attempted = 0;
+        int failed = 0;
         for (PortReading reading : readings) {
             DeviceRefreshModel device = byPort.get(reading.port());
             if (device == null) {
                 continue;
             }
+            attempted++;
             try {
                 applyOne(device, reading);
             } catch (RuntimeException e) {
+                failed++;
                 log.warn("Failed to apply reading for device {} port {}", device.id(), reading.port(), e);
             }
+        }
+        if (failed > 0) {
+            throw new IllegalStateException(
+                    "Failed to apply " + failed + " of " + attempted + " port readings");
         }
     }
 

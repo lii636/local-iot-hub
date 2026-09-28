@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
@@ -26,6 +27,7 @@ public class GatewayRefreshGate {
     private final ConcurrentHashMap<UUID, Instant> lastSuccess = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, Instant> backoffUntil = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, Duration> backoffDuration = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, AtomicLong> generation = new ConcurrentHashMap<>();
 
     public GatewayRefreshGate(
             AppExecutor executor,
@@ -48,18 +50,23 @@ public class GatewayRefreshGate {
             return false;
         }
 
+        long submitGeneration = currentGeneration(gatewayId);
         executor.execute(() -> {
             try {
                 if (!force && (withinSuccessCooldown(gatewayId) || inBackoff(gatewayId))) {
                     return;
                 }
                 task.run();
-                lastSuccess.put(gatewayId, Instant.now());
-                backoffUntil.remove(gatewayId);
-                backoffDuration.remove(gatewayId);
+                if (isCurrentGeneration(gatewayId, submitGeneration)) {
+                    lastSuccess.put(gatewayId, Instant.now());
+                    backoffUntil.remove(gatewayId);
+                    backoffDuration.remove(gatewayId);
+                }
             } catch (RuntimeException e) {
                 log.warn("Failed to sync gateway {}", gatewayId, e);
-                registerBackoff(gatewayId);
+                if (isCurrentGeneration(gatewayId, submitGeneration)) {
+                    registerBackoff(gatewayId);
+                }
             } finally {
                 inFlight.remove(gatewayId, placeholder);
             }
@@ -68,15 +75,23 @@ public class GatewayRefreshGate {
     }
 
     public void evict(UUID gatewayId) {
+        generation.computeIfAbsent(gatewayId, id -> new AtomicLong()).incrementAndGet();
         lastSuccess.remove(gatewayId);
         backoffUntil.remove(gatewayId);
         backoffDuration.remove(gatewayId);
-        inFlight.remove(gatewayId);
     }
 
     @EventListener
     public void onGatewayRefreshCleared(GatewayRefreshClearedEvent event) {
         evict(event.gatewayId());
+    }
+
+    private long currentGeneration(UUID gatewayId) {
+        return generation.computeIfAbsent(gatewayId, id -> new AtomicLong()).get();
+    }
+
+    private boolean isCurrentGeneration(UUID gatewayId, long submitGeneration) {
+        return currentGeneration(gatewayId) == submitGeneration;
     }
 
     private boolean withinSuccessCooldown(UUID gatewayId) {

@@ -17,7 +17,7 @@ import manager.exception.model.UnsupportedConfigurationException;
 import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.support.TestFixtures;
 
-class SwitchCommandEncoderDispatcherTest {
+class SwitchCommandEncoderDispatcherUnitTest {
 
     @Test
     void encode_delegatesToRegisteredEncoder() {
@@ -48,5 +48,14 @@ class SwitchCommandEncoderDispatcherTest {
 
         assertThat(dispatcher.encode(device, new TurnOn(Optional.of(90))))
                 .isEqualTo(new MegaDCmdPayload("?pt=7&pwm=90"));
+    }
+
+    @Test
+    void constructor_duplicateKey_throwsIllegalState() {
+        assertThatThrownBy(() -> new SwitchCommandEncoderDispatcher(List.of(
+                        new MegaDSimpleLightEncoder(),
+                        new MegaDSimpleLightEncoder())))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Duplicate encoder registered");
     }
 }

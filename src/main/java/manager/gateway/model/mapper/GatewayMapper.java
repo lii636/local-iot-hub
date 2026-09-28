@@ -26,9 +26,11 @@ public interface GatewayMapper {
 
     List<GatewayConnection> toConnectionList(List<GatewayEntity> entities);
 
+    /** Null {@code stateUpdatesEnabled} maps to {@code false} (create contract). */
     @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
     GatewayEntity toEntity(GatewayWriteDTO dto);
 
+    /** Null {@code stateUpdatesEnabled} maps to {@code false} (PUT full-replace contract). */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
     void updateEntityFromWriteDto(GatewayWriteDTO dto, @MappingTarget GatewayEntity entity);

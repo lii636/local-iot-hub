@@ -1,6 +1,11 @@
 package manager.infrastructure.http.rest;
 
+import java.time.Duration;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -15,9 +20,15 @@ public class RestHttpClient implements HttpExecutor {
     private final MeterRegistry meterRegistry;
     private final RestClient restClient;
 
-    public RestHttpClient(MeterRegistry meterRegistry) {
+    public RestHttpClient(
+            MeterRegistry meterRegistry,
+            @Value("${app.http.connect-timeout:5s}") Duration connectTimeout,
+            @Value("${app.http.read-timeout:10s}") Duration readTimeout) {
         this.meterRegistry = meterRegistry;
-        this.restClient = RestClient.create();
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(connectTimeout);
+        requestFactory.setReadTimeout(readTimeout);
+        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
     }
 
     @Override
@@ -28,6 +39,7 @@ public class RestHttpClient implements HttpExecutor {
             ResponseEntity<String> response = restClient.get()
                     .uri(url)
                     .retrieve()
+                    .onStatus(HttpStatusCode::isError, (request, res) -> { })
                     .toEntity(String.class);
             return new HttpResponse(response.getStatusCode().value(), response.getBody());
         } catch (RuntimeException e) {

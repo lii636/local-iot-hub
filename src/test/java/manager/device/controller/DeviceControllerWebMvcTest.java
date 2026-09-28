@@ -2,12 +2,18 @@ package manager.device.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.hamcrest.Matchers;
@@ -23,6 +29,7 @@ import manager.exception.model.ResourceNotFoundException;
 import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
 import manager.device.model.dto.DeviceDTO;
+import manager.device.model.dto.DevicePatchDTO;
 import manager.device.model.dto.DeviceWriteDTO;
 import manager.device.service.DeviceService;
 import manager.exception.shared.GlobalExceptionHandler;
@@ -70,6 +77,26 @@ class DeviceControllerWebMvcTest {
     }
 
     @Test
+    void getAll_returnsOk() throws Exception {
+        DeviceDTO dto = new DeviceDTO(
+                DEVICE_ID,
+                GATEWAY_ID,
+                DeviceType.SIMPLE_LIGHT,
+                "light",
+                11,
+                "room",
+                DeviceState.UNKNOWN,
+                null,
+                null);
+        when(deviceService.findAll(GATEWAY_ID)).thenReturn(List.of(dto));
+
+        mockMvc.perform(get("/gateways/{gatewayId}/devices", GATEWAY_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(DEVICE_ID.toString()))
+                .andExpect(jsonPath("$[0].name").value("light"));
+    }
+
+    @Test
     void getById_includesLastNonZeroLevel() throws Exception {
         DeviceDTO dto = new DeviceDTO(
                 DEVICE_ID,
@@ -102,6 +129,7 @@ class DeviceControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("validation_error"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("id")));
     }
 
@@ -116,6 +144,7 @@ class DeviceControllerWebMvcTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("validation_error"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("name")));
     }
 
@@ -126,6 +155,7 @@ class DeviceControllerWebMvcTest {
 
         mockMvc.perform(get("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("not_found"))
                 .andExpect(jsonPath("$.message").value("Device not found with id: " + DEVICE_ID));
     }
 
@@ -133,6 +163,107 @@ class DeviceControllerWebMvcTest {
     void getById_invalidUuid_returns400() throws Exception {
         mockMvc.perform(get("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, "not-a-uuid"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("bad_request"))
                 .andExpect(jsonPath("$.message").value("Invalid parameter value"));
+    }
+
+    @Test
+    void put_validBody_returnsOk() throws Exception {
+        DeviceDTO updated = new DeviceDTO(
+                DEVICE_ID,
+                GATEWAY_ID,
+                DeviceType.SIMPLE_LIGHT,
+                "light",
+                11,
+                "room",
+                DeviceState.UNKNOWN,
+                null,
+                null);
+        when(deviceService.updateById(eq(GATEWAY_ID), eq(DEVICE_ID), any(DeviceWriteDTO.class)))
+                .thenReturn(updated);
+
+        mockMvc.perform(put("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "SIMPLE_LIGHT",
+                                  "name": "light",
+                                  "port": 1,
+                                  "room": "room"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(DEVICE_ID.toString()));
+    }
+
+    @Test
+    void put_notFound_returns404() throws Exception {
+        when(deviceService.updateById(eq(GATEWAY_ID), eq(DEVICE_ID), any(DeviceWriteDTO.class)))
+                .thenThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID));
+
+        mockMvc.perform(put("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "SIMPLE_LIGHT",
+                                  "name": "light",
+                                  "port": 1
+                                }
+                                """))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void patch_validBody_returnsOk() throws Exception {
+        DeviceDTO updated = new DeviceDTO(
+                DEVICE_ID,
+                GATEWAY_ID,
+                DeviceType.SIMPLE_LIGHT,
+                "renamed",
+                11,
+                "room",
+                DeviceState.UNKNOWN,
+                null,
+                null);
+        when(deviceService.partialUpdateById(eq(GATEWAY_ID), eq(DEVICE_ID), any(DevicePatchDTO.class)))
+                .thenReturn(updated);
+
+        mockMvc.perform(patch("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "name": "renamed" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("renamed"));
+    }
+
+    @Test
+    void patch_notFound_returns404() throws Exception {
+        when(deviceService.partialUpdateById(eq(GATEWAY_ID), eq(DEVICE_ID), any(DevicePatchDTO.class)))
+                .thenThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID));
+
+        mockMvc.perform(patch("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "name": "renamed" }
+                                """))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void delete_returns204() throws Exception {
+        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
+                .andExpect(status().isNoContent());
+
+        verify(deviceService).delete(GATEWAY_ID, DEVICE_ID);
+    }
+
+    @Test
+    void delete_notFound_returns404() throws Exception {
+        doThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID))
+                .when(deviceService).delete(GATEWAY_ID, DEVICE_ID);
+
+        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
+                .andExpect(status().isNotFound());
     }
 }

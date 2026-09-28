@@ -16,7 +16,7 @@ import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.support.TestFixtures;
 
-class MegaDSimpleLightEncoderTest {
+class MegaDSimpleLightEncoderUnitTest {
 
     private MegaDSimpleLightEncoder encoder;
     private DeviceControlModel device;

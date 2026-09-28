@@ -36,6 +36,7 @@ public class LightController {
                 lightCommandDTO.getSwitchAction(), lightCommandDTO.getBrightness());
         HttpResponse response =
                 switchControlService.exec(gatewayId, deviceId, cmd, DeviceCategory.LIGHT);
-        return ResponseEntity.ok(new CommandResponseDTO(response.statusCode(), response.body()));
+        return ResponseEntity.status(response.statusCode())
+                .body(new CommandResponseDTO(response.statusCode(), response.body()));
     }
 }

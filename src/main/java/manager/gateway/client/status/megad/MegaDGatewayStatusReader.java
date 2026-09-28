@@ -29,6 +29,6 @@ public class MegaDGatewayStatusReader implements GatewayStatusReader {
     @Override
     public List<PortReading> readStatus(GatewayConnection gateway) {
         HttpResponse response = gatewayClientDispatcher.exec(gateway, MegaDCmdPayload.statusAll());
-        return parser.parse(response.body());
+        return parser.parse(response);
     }
 }

@@ -20,7 +20,7 @@ import manager.gateway.client.model.PortDigitalState;
 import manager.gateway.client.model.PortReading;
 import manager.support.TestFixtures;
 
-class PortReadingApplierTest {
+class PortReadingApplierMockTest {
 
     private DeviceService deviceService;
     private PortReadingApplier applier;
@@ -76,7 +76,7 @@ class PortReadingApplierTest {
     }
 
     @Test
-    void applyAll_oneDeviceFailure_doesNotAbortGateway() {
+    void applyAll_oneDeviceFailure_stillAppliesOthersThenThrows() {
         DeviceRefreshModel dimmerA = TestFixtures.refreshModel(DeviceType.DIMMABLE_LIGHT, 2);
         DeviceRefreshModel dimmerB = new DeviceRefreshModel(
                 UUID.fromString("44444444-4444-4444-4444-444444444444"),
@@ -84,11 +84,13 @@ class PortReadingApplierTest {
                 DeviceType.DIMMABLE_LIGHT);
         doThrow(new RuntimeException("persist failed")).when(deviceService).applyLevel(dimmerA.id(), 40);
 
-        applier.applyAll(
-                List.of(dimmerA, dimmerB),
-                List.of(
-                        PortReading.level(2, 40),
-                        PortReading.level(3, 80)));
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> applier.applyAll(
+                        List.of(dimmerA, dimmerB),
+                        List.of(
+                                PortReading.level(2, 40),
+                                PortReading.level(3, 80))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Failed to apply 1 of 2");
 
         verify(deviceService).applyLevel(dimmerB.id(), 80);
         verify(deviceService).setState(dimmerB.id(), DeviceState.ON);

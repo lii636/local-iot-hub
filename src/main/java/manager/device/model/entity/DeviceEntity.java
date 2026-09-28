@@ -22,7 +22,6 @@ import java.util.UUID;
 @Data
 @Entity
 @Table(name = "devices", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"gateway_id", "name"}),
         @UniqueConstraint(columnNames = {"gateway_id", "port"})
 })
 public class DeviceEntity {

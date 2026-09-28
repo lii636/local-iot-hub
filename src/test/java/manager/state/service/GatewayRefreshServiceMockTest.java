@@ -20,7 +20,7 @@ import manager.state.refresh.GatewayRefreshGate;
 import manager.state.refresh.GatewayRefreshWorker;
 import manager.support.TestFixtures;
 
-class GatewayRefreshServiceTest {
+class GatewayRefreshServiceMockTest {
 
     private GatewayService gatewayService;
     private GatewayRefreshGate gate;

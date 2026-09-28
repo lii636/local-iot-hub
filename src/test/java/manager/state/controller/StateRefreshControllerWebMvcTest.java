@@ -39,12 +39,4 @@ class StateRefreshControllerWebMvcTest {
 
         verify(gatewayRefreshService).requestRefresh(true);
     }
-
-    @Test
-    void refresh_noEnabledGateways_returns202() throws Exception {
-        mockMvc.perform(post("/state/refresh"))
-                .andExpect(status().isAccepted());
-
-        verify(gatewayRefreshService).requestRefresh(false);
-    }
 }

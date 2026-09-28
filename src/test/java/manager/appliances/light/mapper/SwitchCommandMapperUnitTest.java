@@ -11,7 +11,7 @@ import manager.appliances.light.model.attributes.LightSwitchAction;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 
-class SwitchCommandMapperTest {
+class SwitchCommandMapperUnitTest {
 
     private SwitchCommandMapper mapper;
 

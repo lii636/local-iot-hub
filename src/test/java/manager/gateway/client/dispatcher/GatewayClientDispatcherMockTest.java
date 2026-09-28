@@ -18,7 +18,7 @@ import manager.gateway.model.dto.GatewayConnection;
 import manager.infrastructure.http.HttpResponse;
 import manager.support.TestFixtures;
 
-class GatewayClientDispatcherTest {
+class GatewayClientDispatcherMockTest {
 
     @Test
     void exec_delegatesToRegisteredClient() {
@@ -44,5 +44,17 @@ class GatewayClientDispatcherTest {
         assertThatThrownBy(() -> dispatcher.exec(gateway, new MegaDCmdPayload("1:1")))
                 .isInstanceOf(UnsupportedConfigurationException.class)
                 .hasMessageContaining("No gateway client registered for");
+    }
+
+    @Test
+    void constructor_duplicateProtocol_throwsIllegalState() {
+        GatewayClient first = mock(GatewayClient.class);
+        GatewayClient second = mock(GatewayClient.class);
+        when(first.protocol()).thenReturn(Protocol.MEGA_D);
+        when(second.protocol()).thenReturn(Protocol.MEGA_D);
+
+        assertThatThrownBy(() -> new GatewayClientDispatcher(List.of(first, second)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Duplicate gateway client registered for");
     }
 }

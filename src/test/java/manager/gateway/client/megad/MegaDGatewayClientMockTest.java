@@ -1,6 +1,7 @@
 package manager.gateway.client.megad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -15,7 +16,7 @@ import manager.infrastructure.http.HttpResponse;
 import manager.infrastructure.http.HttpExecutor;
 import manager.support.TestFixtures;
 
-class MegaDGatewayClientTest {
+class MegaDGatewayClientMockTest {
 
     private HttpExecutor httpExecutor;
     private MegaDGatewayClient client;
@@ -50,5 +51,15 @@ class MegaDGatewayClientTest {
 
         assertThat(client.exec(gateway, MegaDCmdPayload.statusAll())).isEqualTo(expected);
         verify(httpExecutor).get("http://10.0.0.1/sec/?cmd=all");
+    }
+
+    @Test
+    void exec_propagatesExecutorException() {
+        GatewayConnection gateway = TestFixtures.gatewayConnection("10.0.0.1", "sec");
+        MegaDCmdPayload payload = new MegaDCmdPayload("?cmd=1:2");
+        RuntimeException failure = new RuntimeException("connection reset");
+        when(httpExecutor.get("http://10.0.0.1/sec/?cmd=1:2")).thenThrow(failure);
+
+        assertThatThrownBy(() -> client.exec(gateway, payload)).isSameAs(failure);
     }
 }

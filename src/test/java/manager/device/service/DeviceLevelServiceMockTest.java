@@ -21,7 +21,7 @@ import manager.device.repository.DeviceRepository;
 import manager.exception.model.ResourceNotFoundException;
 import manager.support.TestFixtures;
 
-class DeviceLevelServiceTest {
+class DeviceLevelServiceMockTest {
 
     private DeviceLevelRepository deviceLevelRepository;
     private DeviceRepository deviceRepository;
