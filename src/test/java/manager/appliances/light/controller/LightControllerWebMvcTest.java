@@ -57,11 +57,7 @@ class LightControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_ON"
-                                }
-                                """))
+                        .content("{\"switchAction\": \"TURN_ON\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statusCode").value(200))
                 .andExpect(jsonPath("$.body").value("OK"));
@@ -76,11 +72,7 @@ class LightControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_OFF"
-                                }
-                                """))
+                        .content("{\"switchAction\": \"TURN_OFF\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statusCode").value(200))
                 .andExpect(jsonPath("$.body").value("OK"));
@@ -95,11 +87,7 @@ class LightControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_ON"
-                                }
-                                """))
+                        .content("{\"switchAction\": \"TURN_ON\"}"))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.statusCode").value(502))
                 .andExpect(jsonPath("$.body").value("Bad Gateway"));
@@ -109,11 +97,7 @@ class LightControllerWebMvcTest {
     void lightAction_unknownSwitchAction_returns400() throws Exception {
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "NOT_A_REAL_ACTION"
-                                }
-                                """))
+                        .content("{\"switchAction\": \"NOT_A_REAL_ACTION\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("bad_request"))
                 .andExpect(jsonPath("$.message").value("Malformed request body"));
@@ -133,11 +117,7 @@ class LightControllerWebMvcTest {
     void lightAction_missingSwitchAction_returns400() throws Exception {
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "brightness": 50
-                                }
-                                """))
+                        .content("{\"brightness\": 50}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation_error"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("switchAction")));
@@ -152,11 +132,7 @@ class LightControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_ON"
-                                }
-                                """))
+                        .content("{\"switchAction\": \"TURN_ON\"}"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("not_found"))
                 .andExpect(jsonPath("$.message").value("Device not found with id: " + DEVICE_ID));
@@ -172,12 +148,7 @@ class LightControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_ON",
-                                  "brightness": 50
-                                }
-                                """))
+                        .content("{\"switchAction\": \"TURN_ON\", \"brightness\": 50}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("invalid_command"))
                 .andExpect(jsonPath("$.message")
@@ -194,11 +165,7 @@ class LightControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_ON"
-                                }
-                                """))
+                        .content("{\"switchAction\": \"TURN_ON\"}"))
                 .andExpect(status().isNotImplemented())
                 .andExpect(jsonPath("$.code").value("unsupported_configuration"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("No encoder registered")));
@@ -214,11 +181,7 @@ class LightControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices/lights/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "switchAction": "TURN_ON"
-                                }
-                                """))
+                        .content("{\"switchAction\": \"TURN_ON\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("invalid_category"))
                 .andExpect(jsonPath("$.message")

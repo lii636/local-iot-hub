@@ -65,7 +65,6 @@ public class DeviceController {
         return ResponseEntity.ok(deviceService.partialUpdateById(gatewayId, deviceId, devicePatchDTO));
     }
 
-    
     @DeleteMapping("/{deviceId}")
     public ResponseEntity<Void> delete(@PathVariable UUID gatewayId,
                                        @PathVariable UUID deviceId) {

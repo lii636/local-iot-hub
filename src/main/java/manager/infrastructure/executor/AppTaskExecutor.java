@@ -4,7 +4,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 @Component
-public class AppTaskExecutor extends ThreadPoolTaskExecutor implements AppExecutor{
+public class AppTaskExecutor extends ThreadPoolTaskExecutor implements AppExecutor {
 
     @Override
     public void afterPropertiesSet() {

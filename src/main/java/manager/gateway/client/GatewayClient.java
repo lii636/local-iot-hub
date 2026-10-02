@@ -7,5 +7,6 @@ import manager.infrastructure.http.HttpResponse;
 
 public interface GatewayClient {
     Protocol protocol();
+
     HttpResponse exec(GatewayConnection gateway, EncodedCommand cmd);
 }

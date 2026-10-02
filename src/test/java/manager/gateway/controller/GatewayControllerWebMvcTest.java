@@ -87,14 +87,7 @@ class GatewayControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "gateway",
-                                  "ipAddress": "10.0.0.1",
-                                  "protocol": "MEGA_D",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value("11111111-1111-1111-1111-111111111111"))
                 .andExpect(jsonPath("$.credentials").doesNotExist())
@@ -105,13 +98,7 @@ class GatewayControllerWebMvcTest {
     void create_missingName_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "ipAddress": "10.0.0.1",
-                                  "protocol": "MEGA_D",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation_error"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("name")));
@@ -121,14 +108,7 @@ class GatewayControllerWebMvcTest {
     void create_invalidIp_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "gateway",
-                                  "ipAddress": "not-an-ip",
-                                  "protocol": "MEGA_D",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"not-an-ip\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("ipAddress")));
     }
@@ -147,13 +127,7 @@ class GatewayControllerWebMvcTest {
     void create_missingCredentials_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "gateway",
-                                  "ipAddress": "10.0.0.1",
-                                  "protocol": "MEGA_D"
-                                }
-                                """))
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("credentials")));
     }
@@ -162,13 +136,7 @@ class GatewayControllerWebMvcTest {
     void create_missingProtocol_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "gateway",
-                                  "ipAddress": "10.0.0.1",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("protocol")));
     }
@@ -177,15 +145,7 @@ class GatewayControllerWebMvcTest {
     void create_withClientProvidedId_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "id": "11111111-1111-1111-1111-111111111111",
-                                  "name": "gateway",
-                                  "ipAddress": "10.0.0.1",
-                                  "protocol": "MEGA_D",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"id\": \"11111111-1111-1111-1111-111111111111\", \"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("id")));
     }
@@ -198,14 +158,7 @@ class GatewayControllerWebMvcTest {
 
         mockMvc.perform(put("/gateways/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "gateway",
-                                  "ipAddress": "10.0.0.1",
-                                  "protocol": "MEGA_D",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.credentials").doesNotExist())
@@ -220,14 +173,7 @@ class GatewayControllerWebMvcTest {
 
         mockMvc.perform(put("/gateways/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "gateway",
-                                  "ipAddress": "10.0.0.1",
-                                  "protocol": "MEGA_D",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Gateway not found with id: " + id));
     }
@@ -238,14 +184,7 @@ class GatewayControllerWebMvcTest {
 
         mockMvc.perform(put("/gateways/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "gateway",
-                                  "ipAddress": "not-an-ip",
-                                  "protocol": "MEGA_D",
-                                  "credentials": "sec"
-                                }
-                                """))
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"not-an-ip\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("ipAddress")));
     }
@@ -258,9 +197,7 @@ class GatewayControllerWebMvcTest {
 
         mockMvc.perform(patch("/gateways/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "stateUpdatesEnabled": true }
-                                """))
+                        .content("{\"stateUpdatesEnabled\": true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stateUpdatesEnabled").value(true))
                 .andExpect(jsonPath("$.credentials").doesNotExist());
@@ -274,9 +211,7 @@ class GatewayControllerWebMvcTest {
 
         mockMvc.perform(patch("/gateways/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "stateUpdatesEnabled": true }
-                                """))
+                        .content("{\"stateUpdatesEnabled\": true}"))
                 .andExpect(status().isNotFound());
     }
 
@@ -286,9 +221,7 @@ class GatewayControllerWebMvcTest {
 
         mockMvc.perform(patch("/gateways/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "ipAddress": "not-an-ip" }
-                                """))
+                        .content("{\"ipAddress\": \"not-an-ip\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("ipAddress")));
     }

@@ -17,14 +17,8 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Run tests
-        run: ./gradlew test --no-daemon
+      - name: Run checks
+        run: ./gradlew check --no-daemon
 
   compose:
     runs-on: ubuntu-latest

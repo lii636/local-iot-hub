@@ -63,14 +63,7 @@ class DeviceControllerWebMvcTest {
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "type": "SIMPLE_LIGHT",
-                                  "name": "light",
-                                  "port": 1,
-                                  "room": "room"
-                                }
-                                """))
+                        .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1, \"room\": \"room\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(DEVICE_ID.toString()))
                 .andExpect(jsonPath("$.name").value("light"));
@@ -120,14 +113,7 @@ class DeviceControllerWebMvcTest {
     void create_withClientProvidedId_returns400() throws Exception {
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "id": "22222222-2222-2222-2222-222222222222",
-                                  "type": "SIMPLE_LIGHT",
-                                  "name": "light",
-                                  "port": 1
-                                }
-                                """))
+                        .content("{\"id\": \"22222222-2222-2222-2222-222222222222\", \"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation_error"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("id")));
@@ -137,12 +123,7 @@ class DeviceControllerWebMvcTest {
     void create_missingName_returns400() throws Exception {
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "type": "SIMPLE_LIGHT",
-                                  "port": 1
-                                }
-                                """))
+                        .content("{\"type\": \"SIMPLE_LIGHT\", \"port\": 1}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation_error"))
                 .andExpect(jsonPath("$.message").value(Matchers.containsString("name")));
@@ -184,14 +165,7 @@ class DeviceControllerWebMvcTest {
 
         mockMvc.perform(put("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "type": "SIMPLE_LIGHT",
-                                  "name": "light",
-                                  "port": 1,
-                                  "room": "room"
-                                }
-                                """))
+                        .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1, \"room\": \"room\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(DEVICE_ID.toString()));
     }
@@ -203,13 +177,7 @@ class DeviceControllerWebMvcTest {
 
         mockMvc.perform(put("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "type": "SIMPLE_LIGHT",
-                                  "name": "light",
-                                  "port": 1
-                                }
-                                """))
+                        .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1}"))
                 .andExpect(status().isNotFound());
     }
 
@@ -230,9 +198,7 @@ class DeviceControllerWebMvcTest {
 
         mockMvc.perform(patch("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "name": "renamed" }
-                                """))
+                        .content("{\"name\": \"renamed\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("renamed"));
     }
@@ -244,9 +210,7 @@ class DeviceControllerWebMvcTest {
 
         mockMvc.perform(patch("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "name": "renamed" }
-                                """))
+                        .content("{\"name\": \"renamed\"}"))
                 .andExpect(status().isNotFound());
     }
 

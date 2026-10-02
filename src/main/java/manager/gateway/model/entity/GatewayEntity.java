@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @Entity
 @Data
-@Table(name ="gateways")
+@Table(name = "gateways")
 public class GatewayEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
