@@ -14,10 +14,8 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-    networks:
-      - smarthome
 
   app:
     build: .
     image: ${APP_IMAGE:-smart-home-manager:local}
-    restart: unless-stopped
+    restart: on-failure:5

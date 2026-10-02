@@ -1,0 +1,446 @@
+{
+  "info": {
+    "_postman_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "name": "Smart Home Manager E2E",
+    "description": "Thin CRUD e2e against the Compose stack (nginx → app → Postgres). Organized by entity.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost"
+    },
+    {
+      "key": "gatewayId",
+      "value": ""
+    },
+    {
+      "key": "deviceId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "gateways",
+      "item": [
+        {
+          "name": "Create gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('body has id and name', function () {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "  pm.expect(body.name).to.eql('e2e-gateway');",
+                  "  pm.expect(body.protocol).to.eql('MEGA_D');",
+                  "});",
+                  "pm.collectionVariables.set('gatewayId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"e2e-gateway\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"sec\",\n  \"stateUpdatesEnabled\": false\n}"
+            },
+            "url": "{{baseUrl}}/gateways"
+          }
+        },
+        {
+          "name": "Get gateway by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('id and name match', function () {",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('gatewayId'));",
+                  "  pm.expect(body.name).to.eql('e2e-gateway');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}"
+          }
+        },
+        {
+          "name": "Put gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('name updated', function () {",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('gatewayId'));",
+                  "  pm.expect(body.name).to.eql('e2e-gateway-updated');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"e2e-gateway-updated\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"sec\",\n  \"stateUpdatesEnabled\": false\n}"
+            },
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}"
+          }
+        },
+        {
+          "name": "Patch gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('stateUpdatesEnabled updated', function () {",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('gatewayId'));",
+                  "  pm.expect(body.stateUpdatesEnabled).to.eql(true);",
+                  "  pm.expect(body.name).to.eql('e2e-gateway-updated');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stateUpdatesEnabled\": true\n}"
+            },
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}"
+          }
+        },
+        {
+          "name": "Get gateway not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/gateways/{{$guid}}"
+          }
+        },
+        {
+          "name": "Create gateway missing name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ipAddress\": \"10.0.0.1\",\n  \"protocol\": \"MEGA_D\",\n  \"credentials\": \"sec\"\n}"
+            },
+            "url": "{{baseUrl}}/gateways"
+          }
+        }
+      ]
+    },
+    {
+      "name": "devices",
+      "item": [
+        {
+          "name": "Create device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('body has id and name', function () {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "  pm.expect(body.name).to.eql('e2e-light');",
+                  "  pm.expect(body.type).to.eql('SIMPLE_LIGHT');",
+                  "  pm.expect(body.gatewayId).to.eql(pm.collectionVariables.get('gatewayId'));",
+                  "});",
+                  "pm.collectionVariables.set('deviceId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SIMPLE_LIGHT\",\n  \"name\": \"e2e-light\",\n  \"port\": 1,\n  \"room\": \"room\"\n}"
+            },
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}/devices"
+          }
+        },
+        {
+          "name": "Get device by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('id and name match', function () {",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('deviceId'));",
+                  "  pm.expect(body.name).to.eql('e2e-light');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}"
+          }
+        },
+        {
+          "name": "Put device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('name updated', function () {",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('deviceId'));",
+                  "  pm.expect(body.name).to.eql('e2e-light-updated');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SIMPLE_LIGHT\",\n  \"name\": \"e2e-light-updated\",\n  \"port\": 1,\n  \"room\": \"room\"\n}"
+            },
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}"
+          }
+        },
+        {
+          "name": "Patch device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('room updated', function () {",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('deviceId'));",
+                  "  pm.expect(body.room).to.eql('living-room');",
+                  "  pm.expect(body.name).to.eql('e2e-light-updated');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room\": \"living-room\"\n}"
+            },
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}"
+          }
+        },
+        {
+          "name": "Get device not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{$guid}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup",
+      "item": [
+        {
+          "name": "Delete device",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('deviceId')) {",
+                  "  console.log('No deviceId; skipping delete');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204 or 404', function () {",
+                  "  pm.expect([204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}"
+          }
+        },
+        {
+          "name": "Delete gateway",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gatewayId')) {",
+                  "  console.log('No gatewayId; skipping delete');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204 or 404', function () {",
+                  "  pm.expect([204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gateways/{{gatewayId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

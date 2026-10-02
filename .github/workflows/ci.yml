@@ -28,6 +28,12 @@ jobs:
       - name: Validate Compose configuration
         run: docker compose --env-file .env.example config --quiet
 
+      - name: Install Postman CLI
+        run: curl -o- "https://dl-cli.pstmn.io/install/unix.sh" | sh
+
+      - name: Compose e2e
+        run: ./scripts/compose-e2e.sh
+
   image:
     needs: [test, compose]
     runs-on: ubuntu-latest
