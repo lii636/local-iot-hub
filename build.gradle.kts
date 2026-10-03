@@ -26,7 +26,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
     implementation("net.logstash.logback:logstash-logback-encoder:8.1")
     implementation("org.codehaus.janino:janino:3.1.12")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
 
     implementation("org.hibernate.validator:hibernate-validator:9.1.0.Final")
