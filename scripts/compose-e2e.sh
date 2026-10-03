@@ -9,6 +9,7 @@ source "$ROOT_DIR/scripts/lib/log.sh"
 LOG_MODULE="${LOG_MODULE:-ops.e2e}"
 
 WAIT_TIMEOUT="${WAIT_TIMEOUT:-300}"
+REQUIRED_ENV_KEYS=(POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD ADMIN_USERNAME ADMIN_PASSWORD)
 
 env_file_has_required_keys() {
   local file="$1" key value

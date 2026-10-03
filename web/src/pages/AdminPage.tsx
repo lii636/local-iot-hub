@@ -138,13 +138,12 @@ export function AdminPage() {
 
   if (!authenticated) {
     return (
-      <section>
-        <h1 className="page-title">{t('admin.loginTitle')}</h1>
-        <p className="page-subtitle">{t('admin.loginSubtitle')}</p>
+      <section className="admin-login">
+        <div className="admin-login__card panel">
+          <h1 className="page-title">{t('admin.loginTitle')}</h1>
 
-        {error && <div className="alert alert--error">{error}</div>}
+          {error && <div className="alert alert--error">{error}</div>}
 
-        <div className="panel" style={{ maxWidth: '24rem' }}>
           <form className="stack" onSubmit={(e) => void handleLogin(e)}>
             <div className="field">
               <label htmlFor="admin-username">{t('admin.username')}</label>

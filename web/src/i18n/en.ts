@@ -27,8 +27,7 @@ export const en = {
   admin: {
     title: 'Admin',
     subtitle: 'Manage gateways and device CRUD for the selected gateway.',
-    loginTitle: 'Admin sign in',
-    loginSubtitle: 'Mutations require the admin credentials from your environment.',
+    loginTitle: 'Sign in',
     username: 'Username',
     password: 'Password',
     signIn: 'Sign in',

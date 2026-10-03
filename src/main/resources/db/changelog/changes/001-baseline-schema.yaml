@@ -1,0 +1,109 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-gateways
+      author: smart-home-manager
+      preConditions:
+        onFail: MARK_RAN
+        not:
+          tableExists:
+            tableName: gateways
+      changes:
+        - createTable:
+            tableName: gateways
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+              - column:
+                  name: ip_address
+                  type: varchar(255)
+              - column:
+                  name: protocol
+                  type: varchar(255)
+              - column:
+                  name: credentials
+                  type: varchar(255)
+              - column:
+                  name: state_updates_enabled
+                  type: boolean
+
+  - changeSet:
+      id: 001-create-devices
+      author: smart-home-manager
+      preConditions:
+        onFail: MARK_RAN
+        not:
+          tableExists:
+            tableName: devices
+      changes:
+        - createTable:
+            tableName: devices
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: gateway_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(255)
+              - column:
+                  name: name
+                  type: varchar(255)
+              - column:
+                  name: port
+                  type: int
+              - column:
+                  name: room
+                  type: varchar(255)
+              - column:
+                  name: state
+                  type: varchar(255)
+        - addUniqueConstraint:
+            tableName: devices
+            columnNames: gateway_id, port
+            constraintName: uk_devices_gateway_id_port
+
+  - changeSet:
+      id: 001-create-device-level
+      author: smart-home-manager
+      preConditions:
+        onFail: MARK_RAN
+        not:
+          tableExists:
+            tableName: device_level
+      changes:
+        - createTable:
+            tableName: device_level
+            columns:
+              - column:
+                  name: device_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: level
+                  type: int
+              - column:
+                  name: last_non_zero_level
+                  type: int
+        - addForeignKeyConstraint:
+            baseTableName: device_level
+            baseColumnNames: device_id
+            referencedTableName: devices
+            referencedColumnNames: id
+            constraintName: fk_device_level_device_id
+            onDelete: CASCADE
