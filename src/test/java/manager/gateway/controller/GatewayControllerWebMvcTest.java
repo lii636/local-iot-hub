@@ -1,5 +1,6 @@
 package manager.gateway.controller;
 
+import static manager.support.SecurityTestSupport.adminBasic;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -28,14 +29,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import manager.exception.model.ResourceNotFoundException;
 import manager.exception.shared.GlobalExceptionHandler;
 import manager.gateway.model.attributes.Protocol;
-import manager.gateway.model.dto.GatewayPatchDTO;
 import manager.gateway.model.dto.GatewayDTO;
+import manager.gateway.model.dto.GatewayPatchDTO;
 import manager.gateway.model.dto.GatewayWriteDTO;
 import manager.gateway.service.GatewayService;
+import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.SecurityConfig;
 import manager.support.TestFixtures;
 
 @WebMvcTest(GatewayController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
 class GatewayControllerWebMvcTest {
 
     @Autowired
@@ -82,10 +85,20 @@ class GatewayControllerWebMvcTest {
     }
 
     @Test
+    void create_withoutAuth_returns401() throws Exception {
+        mockMvc.perform(post("/gateways")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("unauthorized"));
+    }
+
+    @Test
     void create_validBody_returns201WithoutCredentials() throws Exception {
         when(gatewayService.create(any(GatewayWriteDTO.class))).thenReturn(TestFixtures.gatewayDto());
 
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isCreated())
@@ -97,6 +110,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void create_missingName_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
@@ -107,6 +121,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void create_invalidIp_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"gateway\", \"ipAddress\": \"not-an-ip\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
@@ -116,6 +131,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void create_malformedJson_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ not-json }"))
                 .andExpect(status().isBadRequest())
@@ -126,6 +142,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void create_missingCredentials_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\"}"))
                 .andExpect(status().isBadRequest())
@@ -135,6 +152,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void create_missingProtocol_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
@@ -144,6 +162,7 @@ class GatewayControllerWebMvcTest {
     @Test
     void create_withClientProvidedId_returns400() throws Exception {
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"id\": \"11111111-1111-1111-1111-111111111111\", \"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
@@ -157,6 +176,7 @@ class GatewayControllerWebMvcTest {
                 .thenReturn(TestFixtures.gatewayDto());
 
         mockMvc.perform(put("/gateways/{id}", id)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isOk())
@@ -172,6 +192,7 @@ class GatewayControllerWebMvcTest {
                 .thenThrow(new ResourceNotFoundException("Gateway not found with id: " + id));
 
         mockMvc.perform(put("/gateways/{id}", id)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isNotFound())
@@ -183,6 +204,7 @@ class GatewayControllerWebMvcTest {
         UUID id = UUID.randomUUID();
 
         mockMvc.perform(put("/gateways/{id}", id)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"gateway\", \"ipAddress\": \"not-an-ip\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
                 .andExpect(status().isBadRequest())
@@ -196,6 +218,7 @@ class GatewayControllerWebMvcTest {
         when(gatewayService.partialUpdateById(eq(id), any(GatewayPatchDTO.class))).thenReturn(updated);
 
         mockMvc.perform(patch("/gateways/{id}", id)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"stateUpdatesEnabled\": true}"))
                 .andExpect(status().isOk())
@@ -210,6 +233,7 @@ class GatewayControllerWebMvcTest {
                 .thenThrow(new ResourceNotFoundException("Gateway not found with id: " + id));
 
         mockMvc.perform(patch("/gateways/{id}", id)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"stateUpdatesEnabled\": true}"))
                 .andExpect(status().isNotFound());
@@ -220,6 +244,7 @@ class GatewayControllerWebMvcTest {
         UUID id = UUID.randomUUID();
 
         mockMvc.perform(patch("/gateways/{id}", id)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"ipAddress\": \"not-an-ip\"}"))
                 .andExpect(status().isBadRequest())
@@ -230,10 +255,19 @@ class GatewayControllerWebMvcTest {
     void delete_returns204() throws Exception {
         UUID id = UUID.randomUUID();
 
-        mockMvc.perform(delete("/gateways/{id}", id))
+        mockMvc.perform(delete("/gateways/{id}", id).with(adminBasic()))
                 .andExpect(status().isNoContent());
 
         verify(gatewayService).delete(eq(id));
+    }
+
+    @Test
+    void delete_withoutAuth_returns401() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        mockMvc.perform(delete("/gateways/{id}", id))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("unauthorized"));
     }
 
     @Test
@@ -242,7 +276,7 @@ class GatewayControllerWebMvcTest {
         doThrow(new ResourceNotFoundException("Gateway not found with id: " + id))
                 .when(gatewayService).delete(id);
 
-        mockMvc.perform(delete("/gateways/{id}", id))
+        mockMvc.perform(delete("/gateways/{id}", id).with(adminBasic()))
                 .andExpect(status().isNotFound());
     }
 }

@@ -31,9 +31,11 @@ import manager.exception.model.UnsupportedCommandException;
 import manager.exception.model.UnsupportedConfigurationException;
 import manager.exception.shared.GlobalExceptionHandler;
 import manager.infrastructure.http.HttpResponse;
+import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.SecurityConfig;
 
 @WebMvcTest(LightController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
 class LightControllerWebMvcTest {
 
     private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");

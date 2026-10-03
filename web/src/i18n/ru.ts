@@ -29,6 +29,13 @@ export const ru: MessageTree = {
   admin: {
     title: 'Админ',
     subtitle: 'Управление шлюзами и устройствами выбранного шлюза.',
+    loginTitle: 'Вход администратора',
+    loginSubtitle: 'Изменения требуют учётных данных администратора из окружения.',
+    username: 'Имя пользователя',
+    password: 'Пароль',
+    signIn: 'Войти',
+    signOut: 'Выйти',
+    loginFailed: 'Неверное имя пользователя или пароль.',
     gateways: 'Шлюзы',
     loadingGateways: 'Загрузка шлюзов…',
     activeGateway: 'Активный шлюз',

@@ -6,6 +6,12 @@ import {
   listDevices,
   updateDevice,
 } from '../api/devices';
+import {
+  clearAdminCredentials,
+  getAdminCredentials,
+  setAdminCredentials,
+  verifyAdminCredentials,
+} from '../api/adminAuth';
 import { ApiError } from '../api/client';
 import type { DeviceDTO, GatewayDTO } from '../api/types';
 import { DeviceForm, type DeviceFormValues } from '../components/DeviceForm';
@@ -14,6 +20,12 @@ import { useI18n } from '../i18n/I18nProvider';
 
 export function AdminPage() {
   const { t } = useI18n();
+  const [authenticated, setAuthenticated] = useState(
+    () => getAdminCredentials() !== null,
+  );
+  const [loginUsername, setLoginUsername] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginSubmitting, setLoginSubmitting] = useState(false);
   const [gateways, setGateways] = useState<GatewayDTO[]>([]);
   const [selectedGatewayId, setSelectedGatewayId] = useState<string>('');
   const [devices, setDevices] = useState<DeviceDTO[]>([]);
@@ -69,17 +81,106 @@ export function AdminPage() {
   );
 
   useEffect(() => {
+    if (!authenticated) {
+      return;
+    }
     void loadGateways();
-  }, [loadGateways]);
+  }, [authenticated, loadGateways]);
 
   useEffect(() => {
+    if (!authenticated) {
+      return;
+    }
     if (selectedGatewayId) {
       void loadDevices(selectedGatewayId);
     } else {
       setDevices([]);
     }
     setEditing(null);
-  }, [selectedGatewayId, loadDevices]);
+  }, [authenticated, selectedGatewayId, loadDevices]);
+
+  async function handleLogin(event: FormEvent) {
+    event.preventDefault();
+    setLoginSubmitting(true);
+    setError(null);
+    const credentials = {
+      username: loginUsername.trim(),
+      password: loginPassword,
+    };
+    try {
+      const ok = await verifyAdminCredentials(credentials);
+      if (!ok) {
+        clearAdminCredentials();
+        setError(t('admin.loginFailed'));
+        return;
+      }
+      setAdminCredentials(credentials);
+      setLoginPassword('');
+      setAuthenticated(true);
+    } catch {
+      clearAdminCredentials();
+      setError(t('admin.loginFailed'));
+    } finally {
+      setLoginSubmitting(false);
+    }
+  }
+
+  function handleSignOut() {
+    clearAdminCredentials();
+    setAuthenticated(false);
+    setGateways([]);
+    setDevices([]);
+    setSelectedGatewayId('');
+    setEditing(null);
+    setNotice(null);
+    setError(null);
+  }
+
+  if (!authenticated) {
+    return (
+      <section>
+        <h1 className="page-title">{t('admin.loginTitle')}</h1>
+        <p className="page-subtitle">{t('admin.loginSubtitle')}</p>
+
+        {error && <div className="alert alert--error">{error}</div>}
+
+        <div className="panel" style={{ maxWidth: '24rem' }}>
+          <form className="stack" onSubmit={(e) => void handleLogin(e)}>
+            <div className="field">
+              <label htmlFor="admin-username">{t('admin.username')}</label>
+              <input
+                id="admin-username"
+                autoComplete="username"
+                required
+                value={loginUsername}
+                onChange={(e) => setLoginUsername(e.target.value)}
+                disabled={loginSubmitting}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="admin-password">{t('admin.password')}</label>
+              <input
+                id="admin-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                disabled={loginSubmitting}
+              />
+            </div>
+            <button
+              type="submit"
+              className="btn btn--primary btn--block"
+              disabled={loginSubmitting}
+            >
+              {t('admin.signIn')}
+            </button>
+          </form>
+        </div>
+      </section>
+    );
+  }
 
   async function handleCreateGateway(event: FormEvent) {
     event.preventDefault();
@@ -190,8 +291,26 @@ export function AdminPage() {
 
   return (
     <section>
-      <h1 className="page-title">{t('admin.title')}</h1>
-      <p className="page-subtitle">{t('admin.subtitle')}</p>
+      <div
+        className="row"
+        style={{
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: '1rem',
+        }}
+      >
+        <div>
+          <h1 className="page-title">{t('admin.title')}</h1>
+          <p className="page-subtitle">{t('admin.subtitle')}</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={handleSignOut}
+        >
+          {t('admin.signOut')}
+        </button>
+      </div>
 
       {error && <div className="alert alert--error">{error}</div>}
       {notice && <div className="alert alert--success">{notice}</div>}

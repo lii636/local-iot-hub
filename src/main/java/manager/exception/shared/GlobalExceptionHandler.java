@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErrorResponseDTO> warn(String code, String message, HttpStatus status) {
         ErrorResponseDTO error = new ErrorResponseDTO(code, message);
-        log.warn(error.toString());
+        log.warn("Handled domain/client error code={} message={}", code, message);
         return ResponseEntity.status(status).body(error);
     }
 
@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErrorResponseDTO> error(String code, String message, HttpStatus status, Throwable e) {
         ErrorResponseDTO error = new ErrorResponseDTO(code, message);
-        log.error(error.toString(), e);
+        log.error("Unhandled error code={} message={}", code, message, e);
         return ResponseEntity.status(status).body(error);
     }
 

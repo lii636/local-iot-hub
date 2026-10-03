@@ -32,6 +32,9 @@ jobs:
         run: curl -o- "https://dl-cli.pstmn.io/install/unix.sh" | sh
 
       - name: Compose e2e
+        env:
+          LOG_FORMAT: json
+          LOG_LEVEL: INFO
         run: ./scripts/compose-e2e.sh
 
   image:

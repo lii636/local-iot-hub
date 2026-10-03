@@ -12,9 +12,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import manager.exception.shared.GlobalExceptionHandler;
+import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.SecurityConfig;
 
 @WebMvcTest(SpaController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
 class SpaControllerWebMvcTest {
 
     @Autowired

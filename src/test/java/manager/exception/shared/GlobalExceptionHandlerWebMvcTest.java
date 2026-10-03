@@ -1,5 +1,6 @@
 package manager.exception.shared;
 
+import static manager.support.SecurityTestSupport.adminBasic;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,9 +18,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import manager.gateway.controller.GatewayController;
 import manager.gateway.service.GatewayService;
+import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.SecurityConfig;
 
 @WebMvcTest(GatewayController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
 class GlobalExceptionHandlerWebMvcTest {
 
     @Autowired
@@ -30,7 +33,8 @@ class GlobalExceptionHandlerWebMvcTest {
 
     @Test
     void wrongHttpMethod_returns405() throws Exception {
-        mockMvc.perform(post("/gateways/{id}", "11111111-1111-1111-1111-111111111111"))
+        mockMvc.perform(post("/gateways/{id}", "11111111-1111-1111-1111-111111111111")
+                        .with(adminBasic()))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(jsonPath("$.code").value("method_not_allowed"))
                 .andExpect(jsonPath("$.message").value("Method not allowed"));
@@ -59,6 +63,7 @@ class GlobalExceptionHandlerWebMvcTest {
     @Test
     void unsupportedMediaType_returns415() throws Exception {
         mockMvc.perform(post("/gateways")
+                        .with(adminBasic())
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("name=main"))
                 .andExpect(status().isUnsupportedMediaType())

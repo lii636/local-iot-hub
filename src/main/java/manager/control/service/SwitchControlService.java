@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import manager.control.encoder.cmd.dispatcher.SwitchCommandEncoderDispatcher;
 import manager.control.model.cmd.SwitchCommand;
 import manager.control.service.component.validation.DeviceCommandValidator;
@@ -21,6 +22,7 @@ import manager.gateway.model.dto.GatewayConnection;
 import manager.gateway.service.GatewayService;
 import manager.infrastructure.http.HttpResponse;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class SwitchControlService {
@@ -37,10 +39,15 @@ public class SwitchControlService {
                     InvalidDeviceCategoryException,
                     UnsupportedCommandException,
                     UnsupportedConfigurationException {
+        log.info("Executing switch command gatewayId={} deviceId={} category={} command={}",
+                gatewayId, deviceId, category, cmd.getClass().getSimpleName());
         DeviceControlModel device = deviceService.getForControl(gatewayId, deviceId);
         deviceCommandValidator.validate(device, cmd, category);
         EncodedCommand encodedCommand = switchCommandEncoderDispatcher.encode(device, cmd);
         GatewayConnection connection = gatewayService.getConnection(gatewayId);
-        return gatewayClientDispatcher.exec(connection, encodedCommand);
+        HttpResponse response = gatewayClientDispatcher.exec(connection, encodedCommand);
+        log.info("Switch command finished gatewayId={} deviceId={} status={}",
+                gatewayId, deviceId, response.statusCode());
+        return response;
     }
 }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import manager.device.model.DeviceControlModel;
 import manager.device.model.DeviceRefreshModel;
 import manager.device.model.attributes.DeviceState;
@@ -27,6 +28,7 @@ import manager.gateway.service.GatewayService;
  * {@code get*} = singular API/model or throw.
  * Parent gateway checks use {@link GatewayService#requireExists}.
  */
+@Slf4j
 @Service
 @AllArgsConstructor
 @Transactional
@@ -44,7 +46,9 @@ public class DeviceService {
         entity.setGatewayId(gatewayId);
         entity.setState(DeviceState.UNKNOWN);
         DeviceEntity saved = deviceRepository.save(entity);
-        return deviceMapper.toDTO(saved);
+        DeviceDTO dto = deviceMapper.toDTO(saved);
+        log.info("Created device id={} gatewayId={}", dto.getId(), gatewayId);
+        return dto;
     }
 
 
@@ -105,6 +109,7 @@ public class DeviceService {
         if (deviceRepository.deleteOneByIdAndGatewayId(deviceId, gatewayId) == 0) {
             throw new ResourceNotFoundException("Device not found with id: " + deviceId);
         }
+        log.info("Deleted device id={} gatewayId={}", deviceId, gatewayId);
     }
 
 

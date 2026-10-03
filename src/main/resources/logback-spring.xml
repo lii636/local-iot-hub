@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty name="LOG_PATH" source="logging.file.path" defaultValue="logs"/>
+    <!-- Prefer env LOG_FORMAT; Spring property logging.format also works -->
+    <property name="LOG_FORMAT" value="${LOG_FORMAT:-${logging.format:-human}}"/>
+
+    <if condition='property("LOG_FORMAT").equalsIgnoreCase("json")'>
+        <then>
+            <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+                <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+                    <providers>
+                        <timestamp>
+                            <fieldName>ts</fieldName>
+                            <pattern>yyyy-MM-dd'T'HH:mm:ss'Z'</pattern>
+                            <timeZone>UTC</timeZone>
+                        </timestamp>
+                        <logLevel>
+                            <fieldName>level</fieldName>
+                        </logLevel>
+                        <loggerName>
+                            <fieldName>logger</fieldName>
+                        </loggerName>
+                        <message>
+                            <fieldName>msg</fieldName>
+                        </message>
+                        <mdc>
+                            <includeMdcKeyName>requestId</includeMdcKeyName>
+                            <includeMdcKeyName>user</includeMdcKeyName>
+                        </mdc>
+                        <stackTrace>
+                            <fieldName>stack_trace</fieldName>
+                        </stackTrace>
+                    </providers>
+                </encoder>
+            </appender>
+
+            <appender name="MODULE_FILES" class="ch.qos.logback.classic.sift.SiftingAppender">
+                <discriminator class="manager.infrastructure.logging.AppModuleDiscriminator"/>
+                <sift>
+                    <appender name="FILE-${appModule}" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                        <file>${LOG_PATH}/app/${appModule}.log</file>
+                        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                            <fileNamePattern>${LOG_PATH}/app/${appModule}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+                            <maxFileSize>10MB</maxFileSize>
+                            <maxHistory>30</maxHistory>
+                            <totalSizeCap>1GB</totalSizeCap>
+                        </rollingPolicy>
+                        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+                            <providers>
+                                <timestamp>
+                                    <fieldName>ts</fieldName>
+                                    <pattern>yyyy-MM-dd'T'HH:mm:ss'Z'</pattern>
+                                    <timeZone>UTC</timeZone>
+                                </timestamp>
+                                <logLevel>
+                                    <fieldName>level</fieldName>
+                                </logLevel>
+                                <loggerName>
+                                    <fieldName>logger</fieldName>
+                                </loggerName>
+                                <message>
+                                    <fieldName>msg</fieldName>
+                                </message>
+                                <mdc>
+                                    <includeMdcKeyName>requestId</includeMdcKeyName>
+                                    <includeMdcKeyName>user</includeMdcKeyName>
+                                </mdc>
+                                <stackTrace>
+                                    <fieldName>stack_trace</fieldName>
+                                </stackTrace>
+                            </providers>
+                        </encoder>
+                    </appender>
+                </sift>
+            </appender>
+
+            <root level="INFO">
+                <appender-ref ref="CONSOLE"/>
+            </root>
+            <logger name="manager" level="INFO" additivity="true">
+                <appender-ref ref="MODULE_FILES"/>
+            </logger>
+        </then>
+        <else>
+            <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+                <encoder>
+                    <pattern>%d{yyyy-MM-dd'T'HH:mm:ss'Z',UTC} %-5level [%X{requestId}] [%X{user}] %logger{36} - %msg%n</pattern>
+                </encoder>
+            </appender>
+
+            <appender name="MODULE_FILES" class="ch.qos.logback.classic.sift.SiftingAppender">
+                <discriminator class="manager.infrastructure.logging.AppModuleDiscriminator"/>
+                <sift>
+                    <appender name="FILE-${appModule}" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                        <file>${LOG_PATH}/app/${appModule}.log</file>
+                        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                            <fileNamePattern>${LOG_PATH}/app/${appModule}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+                            <maxFileSize>10MB</maxFileSize>
+                            <maxHistory>30</maxHistory>
+                            <totalSizeCap>1GB</totalSizeCap>
+                        </rollingPolicy>
+                        <encoder>
+                            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss'Z',UTC} %-5level [%X{requestId}] [%X{user}] %logger{36} - %msg%n</pattern>
+                        </encoder>
+                    </appender>
+                </sift>
+            </appender>
+
+            <root level="INFO">
+                <appender-ref ref="CONSOLE"/>
+            </root>
+            <logger name="manager" level="INFO" additivity="true">
+                <appender-ref ref="MODULE_FILES"/>
+            </logger>
+        </else>
+    </if>
+
+    <logger name="org.hibernate.SQL" level="WARN"/>
+    <logger name="org.hibernate.orm.jdbc.bind" level="WARN"/>
+</configuration>

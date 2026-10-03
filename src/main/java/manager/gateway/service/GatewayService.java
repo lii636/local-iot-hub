@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import manager.exception.model.ResourceNotFoundException;
 import manager.gateway.event.GatewayRefreshClearedEvent;
 import manager.gateway.model.dto.GatewayConnection;
@@ -23,6 +24,7 @@ import manager.gateway.repository.GatewayRepository;
  * {@code get*} = singular API/model or throw;
  * {@code require*} = internal entity/precondition or throw.
  */
+@Slf4j
 @Service
 @AllArgsConstructor
 @Transactional
@@ -54,7 +56,9 @@ public class GatewayService {
 
     public GatewayDTO create(GatewayWriteDTO gatewayWriteDTO) {
         GatewayEntity entity = gatewayMapper.toEntity(gatewayWriteDTO);
-        return gatewayMapper.toDto(gatewayRepository.save(entity));
+        GatewayDTO dto = gatewayMapper.toDto(gatewayRepository.save(entity));
+        log.info("Created gateway id={}", dto.getId());
+        return dto;
     }
 
     public GatewayDTO updateById(UUID id, GatewayWriteDTO gatewayWriteDTO) throws ResourceNotFoundException {
@@ -85,6 +89,7 @@ public class GatewayService {
             throw new ResourceNotFoundException("Gateway not found with id: " + id);
         }
         events.publishEvent(new GatewayRefreshClearedEvent(id));
+        log.info("Deleted gateway id={}", id);
     }
 
     private GatewayEntity requireById(UUID id) throws ResourceNotFoundException {

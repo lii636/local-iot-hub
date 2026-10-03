@@ -1,5 +1,6 @@
 package manager.device.controller;
 
+import static manager.support.SecurityTestSupport.adminBasic;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -25,17 +26,19 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import manager.exception.model.ResourceNotFoundException;
 import manager.device.model.attributes.DeviceState;
 import manager.device.model.attributes.DeviceType;
 import manager.device.model.dto.DeviceDTO;
 import manager.device.model.dto.DevicePatchDTO;
 import manager.device.model.dto.DeviceWriteDTO;
 import manager.device.service.DeviceService;
+import manager.exception.model.ResourceNotFoundException;
 import manager.exception.shared.GlobalExceptionHandler;
+import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.SecurityConfig;
 
 @WebMvcTest(DeviceController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
 class DeviceControllerWebMvcTest {
 
     private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
@@ -46,6 +49,15 @@ class DeviceControllerWebMvcTest {
 
     @MockitoBean
     private DeviceService deviceService;
+
+    @Test
+    void create_withoutAuth_returns401() throws Exception {
+        mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1, \"room\": \"room\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("unauthorized"));
+    }
 
     @Test
     void create_validBody_returns201() throws Exception {
@@ -62,6 +74,7 @@ class DeviceControllerWebMvcTest {
         when(deviceService.create(eq(GATEWAY_ID), any(DeviceWriteDTO.class))).thenReturn(created);
 
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1, \"room\": \"room\"}"))
                 .andExpect(status().isCreated())
@@ -112,6 +125,7 @@ class DeviceControllerWebMvcTest {
     @Test
     void create_withClientProvidedId_returns400() throws Exception {
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"id\": \"22222222-2222-2222-2222-222222222222\", \"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1}"))
                 .andExpect(status().isBadRequest())
@@ -122,6 +136,7 @@ class DeviceControllerWebMvcTest {
     @Test
     void create_missingName_returns400() throws Exception {
         mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\": \"SIMPLE_LIGHT\", \"port\": 1}"))
                 .andExpect(status().isBadRequest())
@@ -164,6 +179,7 @@ class DeviceControllerWebMvcTest {
                 .thenReturn(updated);
 
         mockMvc.perform(put("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1, \"room\": \"room\"}"))
                 .andExpect(status().isOk())
@@ -176,6 +192,7 @@ class DeviceControllerWebMvcTest {
                 .thenThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID));
 
         mockMvc.perform(put("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1}"))
                 .andExpect(status().isNotFound());
@@ -197,6 +214,7 @@ class DeviceControllerWebMvcTest {
                 .thenReturn(updated);
 
         mockMvc.perform(patch("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"renamed\"}"))
                 .andExpect(status().isOk())
@@ -209,6 +227,7 @@ class DeviceControllerWebMvcTest {
                 .thenThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID));
 
         mockMvc.perform(patch("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .with(adminBasic())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"renamed\"}"))
                 .andExpect(status().isNotFound());
@@ -216,10 +235,18 @@ class DeviceControllerWebMvcTest {
 
     @Test
     void delete_returns204() throws Exception {
-        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
+        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .with(adminBasic()))
                 .andExpect(status().isNoContent());
 
         verify(deviceService).delete(GATEWAY_ID, DEVICE_ID);
+    }
+
+    @Test
+    void delete_withoutAuth_returns401() throws Exception {
+        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("unauthorized"));
     }
 
     @Test
@@ -227,7 +254,8 @@ class DeviceControllerWebMvcTest {
         doThrow(new ResourceNotFoundException("Device not found with id: " + DEVICE_ID))
                 .when(deviceService).delete(GATEWAY_ID, DEVICE_ID);
 
-        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
+        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID)
+                        .with(adminBasic()))
                 .andExpect(status().isNotFound());
     }
 }
