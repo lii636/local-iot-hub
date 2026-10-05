@@ -31,11 +31,21 @@ import manager.device.model.attributes.DeviceType;
 import manager.device.model.dto.DeviceDTO;
 import manager.device.model.dto.DeviceWriteDTO;
 import manager.device.service.DeviceService;
-import manager.exception.shared.GlobalExceptionHandler;
+import manager.exception.shared.ErrorResponseWriter;
+import manager.exception.shared.GenericExceptionHandler;
+import manager.exception.shared.SecurityAuthHandlers;
 import manager.infrastructure.http.HttpResponse;
 
 @WebMvcTest(controllers = {DeviceController.class, LightController.class})
-@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
+@Import({
+    GenericExceptionHandler.class,
+    ErrorResponseWriter.class,
+    SecurityAuthHandlers.class,
+    SecurityConfig.class,
+    AdminUserDetailsService.class,
+    ApiAuthorizationSpec.class,
+    UserMdcFilter.class
+})
 class SecurityFilterChainWebMvcTest {
 
     private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");

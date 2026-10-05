@@ -11,13 +11,25 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import manager.exception.shared.GlobalExceptionHandler;
-import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.exception.shared.ErrorResponseWriter;
+import manager.exception.shared.GenericExceptionHandler;
+import manager.exception.shared.SecurityAuthHandlers;
+import manager.infrastructure.security.AdminUserDetailsService;
+import manager.infrastructure.security.ApiAuthorizationSpec;
 import manager.infrastructure.security.SecurityConfig;
+import manager.infrastructure.security.UserMdcFilter;
 import manager.state.service.GatewayRefreshService;
 
 @WebMvcTest(StateRefreshController.class)
-@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
+@Import({
+    GenericExceptionHandler.class,
+    ErrorResponseWriter.class,
+    SecurityAuthHandlers.class,
+    SecurityConfig.class,
+    AdminUserDetailsService.class,
+    ApiAuthorizationSpec.class,
+    UserMdcFilter.class
+})
 class StateRefreshControllerWebMvcTest {
 
     @Autowired

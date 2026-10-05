@@ -18,11 +18,21 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import manager.gateway.controller.GatewayController;
 import manager.gateway.service.GatewayService;
-import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.AdminUserDetailsService;
+import manager.infrastructure.security.ApiAuthorizationSpec;
 import manager.infrastructure.security.SecurityConfig;
+import manager.infrastructure.security.UserMdcFilter;
 
 @WebMvcTest(GatewayController.class)
-@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
+@Import({
+    GenericExceptionHandler.class,
+    ErrorResponseWriter.class,
+    SecurityAuthHandlers.class,
+    SecurityConfig.class,
+    AdminUserDetailsService.class,
+    ApiAuthorizationSpec.class,
+    UserMdcFilter.class
+})
 class GlobalExceptionHandlerWebMvcTest {
 
     @Autowired

@@ -29,13 +29,25 @@ import manager.exception.model.InvalidDeviceCategoryException;
 import manager.exception.model.ResourceNotFoundException;
 import manager.exception.model.UnsupportedCommandException;
 import manager.exception.model.UnsupportedConfigurationException;
-import manager.exception.shared.GlobalExceptionHandler;
+import manager.exception.shared.ErrorResponseWriter;
+import manager.exception.shared.GenericExceptionHandler;
+import manager.exception.shared.SecurityAuthHandlers;
 import manager.infrastructure.http.HttpResponse;
-import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.AdminUserDetailsService;
+import manager.infrastructure.security.ApiAuthorizationSpec;
 import manager.infrastructure.security.SecurityConfig;
+import manager.infrastructure.security.UserMdcFilter;
 
 @WebMvcTest(LightController.class)
-@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
+@Import({
+    GenericExceptionHandler.class,
+    ErrorResponseWriter.class,
+    SecurityAuthHandlers.class,
+    SecurityConfig.class,
+    AdminUserDetailsService.class,
+    ApiAuthorizationSpec.class,
+    UserMdcFilter.class
+})
 class LightControllerWebMvcTest {
 
     private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");

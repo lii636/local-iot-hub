@@ -27,18 +27,30 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import manager.exception.model.ResourceNotFoundException;
-import manager.exception.shared.GlobalExceptionHandler;
+import manager.exception.shared.ErrorResponseWriter;
+import manager.exception.shared.GenericExceptionHandler;
+import manager.exception.shared.SecurityAuthHandlers;
 import manager.gateway.model.attributes.Protocol;
 import manager.gateway.model.dto.GatewayDTO;
 import manager.gateway.model.dto.GatewayPatchDTO;
 import manager.gateway.model.dto.GatewayWriteDTO;
 import manager.gateway.service.GatewayService;
-import manager.infrastructure.security.JsonSecurityHandlers;
+import manager.infrastructure.security.AdminUserDetailsService;
+import manager.infrastructure.security.ApiAuthorizationSpec;
 import manager.infrastructure.security.SecurityConfig;
+import manager.infrastructure.security.UserMdcFilter;
 import manager.support.TestFixtures;
 
 @WebMvcTest(GatewayController.class)
-@Import({GlobalExceptionHandler.class, SecurityConfig.class, JsonSecurityHandlers.class})
+@Import({
+    GenericExceptionHandler.class,
+    ErrorResponseWriter.class,
+    SecurityAuthHandlers.class,
+    SecurityConfig.class,
+    AdminUserDetailsService.class,
+    ApiAuthorizationSpec.class,
+    UserMdcFilter.class
+})
 class GatewayControllerWebMvcTest {
 
     @Autowired
