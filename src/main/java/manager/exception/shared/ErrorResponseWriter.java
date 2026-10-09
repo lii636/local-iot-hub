@@ -8,9 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import manager.exception.shared.response.ErrorResponseDTO;
 
 /**
- * Builds the shared API error JSON contract for MVC ({@link ResponseEntity}).
- * Filter-chain security adapters serialize the same {@link ErrorResponseDTO} themselves —
- * they cannot return a {@code ResponseEntity}.
+ * Builds the shared API error contract as {@link ResponseEntity}{@code ErrorResponseDTO}.
+ * Callers return that entity to Spring; serialization stays with MVC message converters.
  */
 @Component
 @Slf4j

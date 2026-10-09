@@ -7,7 +7,8 @@ import org.springframework.security.config.annotation.web.configurers.AuthorizeH
 import org.springframework.stereotype.Component;
 
 /**
- * Owns public vs authenticated HTTP path policy for the security filter chain.
+ * Owns public vs authenticated HTTP path policy. As a {@link Customizer} bean,
+ * Spring Security 7 applies this to {@link HttpSecurity} automatically.
  */
 @Component
 public class ApiAuthorizationSpec

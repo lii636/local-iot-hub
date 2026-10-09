@@ -18,4 +18,4 @@ services:
   app:
     build: .
     image: ${APP_IMAGE:-smart-home-manager:local}
-    restart: on-failure:5
+    restart: on-failure:1

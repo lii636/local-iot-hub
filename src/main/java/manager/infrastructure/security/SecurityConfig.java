@@ -27,14 +27,12 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            ApiAuthorizationSpec authorizationSpec,
             SecurityAuthHandlers securityHandlers,
             UserMdcFilter userMdcFilter)
             throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(authorizationSpec)
                 .httpBasic(Customizer.withDefaults())
                 .exceptionHandling(
                         exceptions ->

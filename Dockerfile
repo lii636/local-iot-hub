@@ -20,8 +20,13 @@ RUN --mount=type=cache,target=/home/gradle/.gradle \
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 
-RUN addgroup -S app \
-    && adduser -S app -G app
+ARG APP_UID=1000
+ARG APP_GID=1000
+
+RUN addgroup -S -g "${APP_GID}" app \
+    && adduser -S -u "${APP_UID}" -G app app \
+    && mkdir -p /app/logs/app \
+    && chown -R app:app /app/logs
 
 WORKDIR /app
 
