@@ -4,7 +4,6 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-# shellcheck source=lib/log.sh
 source "$ROOT_DIR/scripts/lib/log.sh"
 LOG_MODULE="${LOG_MODULE:-ops.e2e}"
 

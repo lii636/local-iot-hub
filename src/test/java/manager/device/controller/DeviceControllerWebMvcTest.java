@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -51,6 +52,7 @@ import manager.infrastructure.security.UserMdcFilter;
     ApiAuthorizationSpec.class,
     UserMdcFilter.class
 })
+@Tag("unit")
 class DeviceControllerWebMvcTest {
 
     private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");

@@ -49,10 +49,6 @@ public class DeviceLevelEntity implements Persistable<UUID> {
     @Column(name = "last_non_zero_level")
     private Integer lastNonZeroLevel;
 
-    /**
-     * {@code @MapsId} assigns the PK up front, so Spring Data must be told the row is new
-     * or {@code save()} calls {@code merge()} and Hibernate fails with a null identifier.
-     */
     @Transient
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)

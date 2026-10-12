@@ -1,8 +1,10 @@
 package manager.state.refresh;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.device.model.DeviceRefreshModel;
@@ -20,14 +23,15 @@ import manager.gateway.client.model.PortDigitalState;
 import manager.gateway.client.model.PortReading;
 import manager.support.TestFixtures;
 
-class PortReadingApplierMockTest {
+@Tag("unit")
+class PortReadingApplierUnitTest {
 
     private DeviceService deviceService;
     private PortReadingApplier applier;
 
     @BeforeEach
     void setUp() {
-        deviceService = org.mockito.Mockito.mock(DeviceService.class);
+        deviceService = mock(DeviceService.class);
         applier = new PortReadingApplier(deviceService);
     }
 
@@ -84,7 +88,7 @@ class PortReadingApplierMockTest {
                 DeviceType.DIMMABLE_LIGHT);
         doThrow(new RuntimeException("persist failed")).when(deviceService).applyLevel(dimmerA.id(), 40);
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> applier.applyAll(
+        assertThatThrownBy(() -> applier.applyAll(
                         List.of(dimmerA, dimmerB),
                         List.of(
                                 PortReading.level(2, 40),

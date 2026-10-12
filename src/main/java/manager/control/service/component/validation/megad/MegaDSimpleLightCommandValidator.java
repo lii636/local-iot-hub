@@ -9,7 +9,6 @@ import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceType;
 import manager.gateway.model.attributes.Protocol;
 
-/** Explicit no-op: simple lights have no protocol-specific switch constraints. */
 @Component
 public class MegaDSimpleLightCommandValidator implements CommandValidator {
 
@@ -20,6 +19,5 @@ public class MegaDSimpleLightCommandValidator implements CommandValidator {
 
     @Override
     public void validate(DeviceControlModel device, SwitchCommand cmd) {
-        // no protocol-specific checks
     }
 }

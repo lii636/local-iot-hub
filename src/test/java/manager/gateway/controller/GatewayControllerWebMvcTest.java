@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -51,6 +52,7 @@ import manager.support.TestFixtures;
     ApiAuthorizationSpec.class,
     UserMdcFilter.class
 })
+@Tag("unit")
 class GatewayControllerWebMvcTest {
 
     @Autowired

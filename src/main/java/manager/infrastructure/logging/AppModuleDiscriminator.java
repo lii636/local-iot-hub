@@ -3,9 +3,6 @@ package manager.infrastructure.logging;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.sift.AbstractDiscriminator;
 
-/**
- * Maps {@code manager.<module>.*} logger names to {@code logs/app/<module>.log} file keys.
- */
 public class AppModuleDiscriminator extends AbstractDiscriminator<ILoggingEvent> {
 
     private static final String KEY = "appModule";

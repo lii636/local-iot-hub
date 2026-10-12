@@ -2,7 +2,9 @@ package manager.device.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -11,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.device.model.attributes.DeviceState;
@@ -26,7 +29,8 @@ import manager.exception.model.ResourceNotFoundException;
 import manager.gateway.service.GatewayService;
 import manager.support.TestFixtures;
 
-class DeviceServiceLifecycleMockTest {
+@Tag("unit")
+class DeviceServiceUnitTest {
 
     private DeviceRepository deviceRepository;
     private GatewayService gatewayService;
@@ -36,10 +40,10 @@ class DeviceServiceLifecycleMockTest {
 
     @BeforeEach
     void setUp() {
-        deviceRepository = org.mockito.Mockito.mock(DeviceRepository.class);
-        gatewayService = org.mockito.Mockito.mock(GatewayService.class);
-        deviceMapper = org.mockito.Mockito.mock(DeviceMapper.class);
-        deviceLevelService = org.mockito.Mockito.mock(DeviceLevelService.class);
+        deviceRepository = mock(DeviceRepository.class);
+        gatewayService = mock(GatewayService.class);
+        deviceMapper = mock(DeviceMapper.class);
+        deviceLevelService = mock(DeviceLevelService.class);
         service = new DeviceService(deviceRepository, gatewayService, deviceMapper, deviceLevelService);
     }
 
@@ -53,13 +57,14 @@ class DeviceServiceLifecycleMockTest {
                 entity.getId(), gatewayId, DeviceType.DIMMABLE_LIGHT, "dimmer", 2, "room",
                 DeviceState.UNKNOWN, null, null);
 
+        when(gatewayService.requireById(gatewayId)).thenReturn(TestFixtures.gateway());
         when(deviceMapper.toEntity(request)).thenReturn(entity);
         when(deviceRepository.save(entity)).thenReturn(entity);
         when(deviceMapper.toDTO(entity)).thenReturn(response);
 
         assertThat(service.create(gatewayId, request)).isEqualTo(response);
-        verify(gatewayService).requireExists(gatewayId);
-        assertThat(entity.getGatewayId()).isEqualTo(gatewayId);
+        verify(gatewayService).requireById(gatewayId);
+        assertThat(entity.getGateway().getId()).isEqualTo(gatewayId);
         assertThat(entity.getState()).isEqualTo(DeviceState.UNKNOWN);
         verifyNoInteractions(deviceLevelService);
     }
@@ -78,7 +83,7 @@ class DeviceServiceLifecycleMockTest {
         when(deviceRepository.findByIdAndGatewayId(entity.getId(), gatewayId)).thenReturn(Optional.of(entity));
         when(deviceRepository.save(entity)).thenReturn(entity);
         when(deviceMapper.toDTO(entity)).thenReturn(response);
-        org.mockito.Mockito.doAnswer(invocation -> {
+        doAnswer(invocation -> {
             entity.setType(DeviceType.SIMPLE_LIGHT);
             return null;
         }).when(deviceMapper).updateEntityFromWriteDto(request, entity);
@@ -101,7 +106,7 @@ class DeviceServiceLifecycleMockTest {
         when(deviceRepository.findByIdAndGatewayId(entity.getId(), gatewayId)).thenReturn(Optional.of(entity));
         when(deviceRepository.save(entity)).thenReturn(entity);
         when(deviceMapper.toDTO(entity)).thenReturn(response);
-        org.mockito.Mockito.doAnswer(invocation -> {
+        doAnswer(invocation -> {
             entity.setType(DeviceType.DIMMABLE_LIGHT);
             return null;
         }).when(deviceMapper).updateEntityFromPatchDto(patch, entity);
@@ -218,8 +223,9 @@ class DeviceServiceLifecycleMockTest {
         UUID gatewayId = UUID.randomUUID();
         DeviceWriteDTO request = new DeviceWriteDTO(
                 null, DeviceType.SIMPLE_LIGHT, "light", 1, "room");
+        when(deviceMapper.toEntity(request)).thenReturn(TestFixtures.simpleLight(1));
         doThrow(new ResourceNotFoundException("Gateway not found with id: " + gatewayId))
-                .when(gatewayService).requireExists(gatewayId);
+                .when(gatewayService).requireById(gatewayId);
 
         assertThatThrownBy(() -> service.create(gatewayId, request))
                 .isInstanceOf(ResourceNotFoundException.class)

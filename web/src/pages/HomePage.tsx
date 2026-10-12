@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { listGateways } from '../api/gateways';
-import { listDevices } from '../api/devices';
+import { listInventory } from '../api/inventory';
 import { refreshState } from '../api/state';
 import { ApiError } from '../api/client';
 import type { DeviceDTO, DeviceType, GatewayDTO } from '../api/types';
@@ -88,16 +87,21 @@ export function HomePage() {
       setError(null);
     }
     try {
-      const list = await listGateways();
-      setGateways(list);
-      const nested = await Promise.all(
-        list.map(async (gateway) => {
-          if (!gateway.id) return [];
-          const devices = await listDevices(gateway.id);
-          return devices.map((device) => ({ device, gateway }));
+      const inventory = await listInventory();
+      setGateways(inventory.gateways);
+      const byId = new Map(
+        inventory.gateways
+          .filter((gateway): gateway is GatewayDTO & { id: string } => !!gateway.id)
+          .map((gateway) => [gateway.id, gateway]),
+      );
+      setItems(
+        inventory.devices.flatMap((device) => {
+          const gateway = device.gatewayId
+            ? byId.get(device.gatewayId)
+            : undefined;
+          return gateway ? [{ device, gateway }] : [];
         }),
       );
-      setItems(nested.flat());
       if (silent) setError(null);
     } catch (err) {
       setError(

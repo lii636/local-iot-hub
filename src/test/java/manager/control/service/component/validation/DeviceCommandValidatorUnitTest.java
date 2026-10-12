@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.control.model.cmd.TurnOn;
@@ -14,7 +15,8 @@ import manager.device.model.DeviceControlModel;
 import manager.device.model.attributes.DeviceCategory;
 import manager.support.TestFixtures;
 
-class DeviceCommandValidatorMockTest {
+@Tag("unit")
+class DeviceCommandValidatorUnitTest {
 
     private DeviceCapabilityValidator deviceCapabilityValidator;
     private CommandValidatorDispatcher commandValidatorDispatcher;

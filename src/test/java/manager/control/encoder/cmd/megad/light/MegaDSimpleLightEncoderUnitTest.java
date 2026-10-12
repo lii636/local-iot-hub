@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.control.key.ControlKey;
@@ -16,6 +17,7 @@ import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.gateway.model.attributes.Protocol;
 import manager.support.TestFixtures;
 
+@Tag("unit")
 class MegaDSimpleLightEncoderUnitTest {
 
     private MegaDSimpleLightEncoder encoder;

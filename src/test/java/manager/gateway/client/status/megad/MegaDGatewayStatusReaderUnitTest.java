@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.gateway.client.dispatcher.GatewayClientDispatcher;
@@ -21,7 +22,8 @@ import manager.gateway.model.dto.GatewayConnection;
 import manager.infrastructure.http.HttpResponse;
 import manager.support.TestFixtures;
 
-class MegaDGatewayStatusReaderMockTest {
+@Tag("unit")
+class MegaDGatewayStatusReaderUnitTest {
 
     private GatewayClientDispatcher gatewayClientDispatcher;
     private MegaDPortStateParser parser;

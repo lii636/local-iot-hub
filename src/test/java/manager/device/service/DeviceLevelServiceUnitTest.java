@@ -3,6 +3,7 @@ package manager.device.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -21,7 +23,8 @@ import manager.device.repository.DeviceRepository;
 import manager.exception.model.ResourceNotFoundException;
 import manager.support.TestFixtures;
 
-class DeviceLevelServiceMockTest {
+@Tag("unit")
+class DeviceLevelServiceUnitTest {
 
     private DeviceLevelRepository deviceLevelRepository;
     private DeviceRepository deviceRepository;
@@ -29,8 +32,8 @@ class DeviceLevelServiceMockTest {
 
     @BeforeEach
     void setUp() {
-        deviceLevelRepository = org.mockito.Mockito.mock(DeviceLevelRepository.class);
-        deviceRepository = org.mockito.Mockito.mock(DeviceRepository.class);
+        deviceLevelRepository = mock(DeviceLevelRepository.class);
+        deviceRepository = mock(DeviceRepository.class);
         service = new DeviceLevelService(deviceLevelRepository, deviceRepository);
     }
 

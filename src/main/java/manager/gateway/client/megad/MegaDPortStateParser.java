@@ -12,10 +12,6 @@ import manager.infrastructure.http.HttpResponse;
 @Component
 public class MegaDPortStateParser {
 
-    /**
-     * Interprets a MegaD status HTTP response end-to-end: rejects non-2xx and
-     * missing/blank bodies, then parses port tokens from the body.
-     */
     public List<PortReading> parse(HttpResponse response) {
         if (response == null) {
             throw new IllegalStateException("MegaD status response is missing");

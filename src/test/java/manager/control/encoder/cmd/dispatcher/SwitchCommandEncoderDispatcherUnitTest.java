@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.control.encoder.cmd.megad.light.MegaDDimmableLightEncoder;
@@ -17,6 +18,7 @@ import manager.exception.model.UnsupportedConfigurationException;
 import manager.gateway.client.payload.MegaDCmdPayload;
 import manager.support.TestFixtures;
 
+@Tag("unit")
 class SwitchCommandEncoderDispatcherUnitTest {
 
     @Test

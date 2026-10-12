@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -30,7 +32,8 @@ import manager.gateway.model.mapper.GatewayMapper;
 import manager.gateway.repository.GatewayRepository;
 import manager.support.TestFixtures;
 
-class GatewayServiceMockTest {
+@Tag("unit")
+class GatewayServiceUnitTest {
 
     private GatewayRepository gatewayRepository;
     private GatewayMapper gatewayMapper;
@@ -80,7 +83,7 @@ class GatewayServiceMockTest {
         when(gatewayRepository.findById(id)).thenReturn(Optional.of(entity));
         when(gatewayRepository.save(entity)).thenReturn(entity);
         when(gatewayMapper.toDto(entity)).thenReturn(dto);
-        org.mockito.Mockito.doAnswer(invocation -> {
+        doAnswer(invocation -> {
             entity.setStateUpdatesEnabled(false);
             return null;
         }).when(gatewayMapper).updateEntityFromWriteDto(write, entity);
@@ -101,8 +104,7 @@ class GatewayServiceMockTest {
         when(gatewayRepository.findById(id)).thenReturn(Optional.of(entity));
         when(gatewayRepository.save(entity)).thenReturn(entity);
         when(gatewayMapper.toDto(entity)).thenReturn(dto);
-        // Contract: MapStruct defaultValue coerces omitted/null → false on PUT
-        org.mockito.Mockito.doAnswer(invocation -> {
+        doAnswer(invocation -> {
             entity.setStateUpdatesEnabled(false);
             return null;
         }).when(gatewayMapper).updateEntityFromWriteDto(eq(write), eq(entity));
@@ -123,7 +125,7 @@ class GatewayServiceMockTest {
         when(gatewayRepository.findById(id)).thenReturn(Optional.of(entity));
         when(gatewayRepository.save(entity)).thenReturn(entity);
         when(gatewayMapper.toDto(entity)).thenReturn(dto);
-        org.mockito.Mockito.doAnswer(invocation -> {
+        doAnswer(invocation -> {
             entity.setStateUpdatesEnabled(true);
             return null;
         }).when(gatewayMapper).updateEntityFromWriteDto(write, entity);
@@ -144,7 +146,7 @@ class GatewayServiceMockTest {
         when(gatewayRepository.findById(id)).thenReturn(Optional.of(entity));
         when(gatewayRepository.save(entity)).thenReturn(entity);
         when(gatewayMapper.toDto(entity)).thenReturn(dto);
-        org.mockito.Mockito.doAnswer(invocation -> {
+        doAnswer(invocation -> {
             entity.setStateUpdatesEnabled(false);
             return null;
         }).when(gatewayMapper).updateEntityFromPatchDto(patch, entity);
@@ -165,7 +167,7 @@ class GatewayServiceMockTest {
         when(gatewayRepository.findById(id)).thenReturn(Optional.of(entity));
         when(gatewayRepository.save(entity)).thenReturn(entity);
         when(gatewayMapper.toDto(entity)).thenReturn(dto);
-        org.mockito.Mockito.doAnswer(invocation -> {
+        doAnswer(invocation -> {
             entity.setName("renamed");
             return null;
         }).when(gatewayMapper).updateEntityFromPatchDto(patch, entity);

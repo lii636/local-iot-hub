@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.exception.model.UnsupportedConfigurationException;
@@ -18,7 +19,8 @@ import manager.gateway.model.dto.GatewayConnection;
 import manager.infrastructure.http.HttpResponse;
 import manager.support.TestFixtures;
 
-class GatewayClientDispatcherMockTest {
+@Tag("unit")
+class GatewayClientDispatcherUnitTest {
 
     @Test
     void exec_delegatesToRegisteredClient() {

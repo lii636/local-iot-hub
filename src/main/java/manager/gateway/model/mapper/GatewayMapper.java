@@ -26,17 +26,18 @@ public interface GatewayMapper {
 
     List<GatewayConnection> toConnectionList(List<GatewayEntity> entities);
 
-    /** Null {@code stateUpdatesEnabled} maps to {@code false} (create contract). */
+    @Mapping(target = "devices", ignore = true)
     @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
     GatewayEntity toEntity(GatewayWriteDTO dto);
 
-    /** Null {@code stateUpdatesEnabled} maps to {@code false} (PUT full-replace contract). */
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "devices", ignore = true)
     @Mapping(target = "stateUpdatesEnabled", defaultValue = "false")
     void updateEntityFromWriteDto(GatewayWriteDTO dto, @MappingTarget GatewayEntity entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "devices", ignore = true)
     void updateEntityFromPatchDto(GatewayPatchDTO dto, @MappingTarget GatewayEntity entity);
 
     default boolean hasCredentials(GatewayEntity entity) {

@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.control.model.cmd.TurnOff;
@@ -20,6 +21,7 @@ import manager.exception.model.UnsupportedConfigurationException;
 import manager.gateway.model.attributes.Protocol;
 import manager.support.TestFixtures;
 
+@Tag("unit")
 class DeviceCapabilityValidatorUnitTest {
 
     private DeviceCapabilityValidator validator;

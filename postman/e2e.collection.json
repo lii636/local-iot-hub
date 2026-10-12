@@ -398,6 +398,41 @@
       "name": "cleanup",
       "item": [
         {
+          "name": "Get inventory",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "const gatewayId = pm.collectionVariables.get('gatewayId');",
+                  "const deviceId = pm.collectionVariables.get('deviceId');",
+                  "pm.test('inventory has gateways and devices arrays', function () {",
+                  "  pm.expect(body).to.have.property('gateways').that.is.an('array');",
+                  "  pm.expect(body).to.have.property('devices').that.is.an('array');",
+                  "});",
+                  "pm.test('inventory includes created gateway and device', function () {",
+                  "  pm.expect(body.gateways.map((g) => g.id)).to.include(gatewayId);",
+                  "  const device = body.devices.find((d) => d.id === deviceId);",
+                  "  pm.expect(device).to.exist;",
+                  "  pm.expect(device.gatewayId).to.eql(gatewayId);",
+                  "  pm.expect(device.name).to.eql('e2e-light-updated');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/inventory"
+          }
+        },
+        {
           "name": "Delete device",
           "event": [
             {

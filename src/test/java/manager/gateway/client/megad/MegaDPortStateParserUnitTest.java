@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.gateway.client.model.PortDigitalState;
 import manager.gateway.client.model.PortReading;
 import manager.infrastructure.http.HttpResponse;
 
+@Tag("unit")
 class MegaDPortStateParserUnitTest {
 
     private final MegaDPortStateParser parser = new MegaDPortStateParser();

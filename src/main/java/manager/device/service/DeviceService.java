@@ -23,11 +23,6 @@ import manager.exception.model.ResourceNotFoundException;
 import manager.gateway.model.attributes.Protocol;
 import manager.gateway.service.GatewayService;
 
-/**
- * Naming: {@code find*} = lists/queries (empty OK);
- * {@code get*} = singular API/model or throw.
- * Parent gateway checks use {@link GatewayService#requireExists}.
- */
 @Slf4j
 @Service
 @AllArgsConstructor
@@ -41,9 +36,8 @@ public class DeviceService {
 
 
     public DeviceDTO create(UUID gatewayId, DeviceWriteDTO deviceWriteDTO) throws ResourceNotFoundException {
-        gatewayService.requireExists(gatewayId);
         DeviceEntity entity = deviceMapper.toEntity(deviceWriteDTO);
-        entity.setGatewayId(gatewayId);
+        entity.setGateway(gatewayService.requireById(gatewayId));
         entity.setState(DeviceState.UNKNOWN);
         DeviceEntity saved = deviceRepository.save(entity);
         DeviceDTO dto = deviceMapper.toDTO(saved);
@@ -125,10 +119,6 @@ public class DeviceService {
     }
 
 
-    /**
-     * Type changes that affect level support must keep device_level consistent.
-     * Losing level support deletes the row; gaining it does not create one (filled by hardware sync later).
-     */
     private void applyLevelSideEffectsAfterTypeChange(DeviceEntity device, DeviceType typeBeforeUpdate) {
         boolean supportedLevelBefore = typeBeforeUpdate != null && Boolean.TRUE.equals(typeBeforeUpdate.isSupportsLevel());
         boolean supportsLevelAfter = device.getType() != null && Boolean.TRUE.equals(device.getType().isSupportsLevel());
@@ -150,7 +140,7 @@ public class DeviceService {
     private static DeviceControlModel toControlModel(DeviceEntity entity, Protocol protocol) {
         return new DeviceControlModel(
                 entity.getId(),
-                entity.getGatewayId(),
+                entity.getGateway().getId(),
                 protocol,
                 entity.getType(),
                 entity.getPort(),

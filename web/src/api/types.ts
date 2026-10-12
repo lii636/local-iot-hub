@@ -33,6 +33,11 @@ export interface DeviceDTO {
   lastNonZeroLevel?: number | null;
 }
 
+export interface InventoryDTO {
+  gateways: GatewayDTO[];
+  devices: DeviceDTO[];
+}
+
 export interface DeviceWriteDTO {
   id?: string | null;
   type: DeviceType;

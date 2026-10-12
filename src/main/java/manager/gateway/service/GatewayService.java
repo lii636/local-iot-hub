@@ -19,11 +19,6 @@ import manager.gateway.model.entity.GatewayEntity;
 import manager.gateway.model.mapper.GatewayMapper;
 import manager.gateway.repository.GatewayRepository;
 
-/**
- * Naming: {@code find*} = lists/queries (empty OK);
- * {@code get*} = singular API/model or throw;
- * {@code require*} = internal entity/precondition or throw.
- */
 @Slf4j
 @Service
 @AllArgsConstructor
@@ -52,6 +47,11 @@ public class GatewayService {
 
     public void requireExists(UUID id) throws ResourceNotFoundException {
         requireById(id);
+    }
+
+    public GatewayEntity requireById(UUID id) throws ResourceNotFoundException {
+        return gatewayRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Gateway not found with id: " + id));
     }
 
     public GatewayDTO create(GatewayWriteDTO gatewayWriteDTO) {
@@ -92,8 +92,4 @@ public class GatewayService {
         log.info("Deleted gateway id={}", id);
     }
 
-    private GatewayEntity requireById(UUID id) throws ResourceNotFoundException {
-        return gatewayRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Gateway not found with id: " + id));
-    }
 }

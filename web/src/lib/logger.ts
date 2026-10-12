@@ -69,7 +69,6 @@ export interface Logger {
   error: (msg: string, fields?: Record<string, unknown>) => void;
 }
 
-/** Browser console logger. Intentionally not written to logs/ on disk. */
 export function createLogger(module = 'web'): Logger {
   return {
     trace: (msg, fields) => emit(module, 'TRACE', msg, fields),

@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.appliances.light.model.attributes.LightSwitchAction;
 import manager.control.model.cmd.TurnOff;
 import manager.control.model.cmd.TurnOn;
 
+@Tag("unit")
 class SwitchCommandMapperUnitTest {
 
     private SwitchCommandMapper mapper;

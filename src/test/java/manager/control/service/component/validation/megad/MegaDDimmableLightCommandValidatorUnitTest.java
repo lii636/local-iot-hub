@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.control.model.cmd.TurnOff;
@@ -14,6 +15,7 @@ import manager.device.model.DeviceControlModel;
 import manager.exception.model.UnsupportedCommandException;
 import manager.support.TestFixtures;
 
+@Tag("unit")
 class MegaDDimmableLightCommandValidatorUnitTest {
 
     private MegaDDimmableLightCommandValidator validator;

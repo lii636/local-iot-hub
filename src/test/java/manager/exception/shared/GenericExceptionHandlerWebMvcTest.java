@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -33,7 +34,8 @@ import manager.infrastructure.security.UserMdcFilter;
     ApiAuthorizationSpec.class,
     UserMdcFilter.class
 })
-class GlobalExceptionHandlerWebMvcTest {
+@Tag("unit")
+class GenericExceptionHandlerWebMvcTest {
 
     @Autowired
     private MockMvc mockMvc;

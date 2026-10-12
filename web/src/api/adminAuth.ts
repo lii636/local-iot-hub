@@ -26,7 +26,6 @@ export function getAdminCredentials(): AdminCredentials | null {
       return parsed;
     }
   } catch {
-    // ignore corrupt storage
   }
   sessionStorage.removeItem(STORAGE_KEY);
   return null;
@@ -45,7 +44,6 @@ export function getAdminAuthorizationHeader(): string | null {
   return credentials ? encodeBasic(credentials) : null;
 }
 
-/** Verifies credentials against a protected mutation endpoint (expects 400, not 401). */
 export async function verifyAdminCredentials(
   credentials: AdminCredentials,
 ): Promise<boolean> {

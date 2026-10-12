@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.device.model.attributes.DeviceState;
@@ -16,6 +17,7 @@ import manager.device.model.entity.DeviceEntity;
 import manager.device.model.entity.DeviceLevelEntity;
 import manager.support.TestFixtures;
 
+@Tag("unit")
 class DeviceMapperUnitTest {
 
     private DeviceMapper mapper;
@@ -36,7 +38,7 @@ class DeviceMapperUnitTest {
         assertThat(entity.getName()).isEqualTo("dimmer");
         assertThat(entity.getPort()).isEqualTo(12);
         assertThat(entity.getRoom()).isEqualTo("room");
-        assertThat(entity.getGatewayId()).isNull();
+        assertThat(entity.getGateway()).isNull();
         assertThat(entity.getState()).isNull();
         assertThat(entity.getDeviceLevel()).isNull();
     }
@@ -45,7 +47,7 @@ class DeviceMapperUnitTest {
     void updateEntityFromWriteDto_preservesIdGatewayStateAndLevel() {
         DeviceEntity entity = TestFixtures.dimmableLight(2);
         UUID id = entity.getId();
-        UUID gatewayId = entity.getGatewayId();
+        var gateway = entity.getGateway();
         entity.setState(DeviceState.ON);
         DeviceLevelEntity level = DeviceLevelEntity.forDevice(entity);
         level.setLevel(80);
@@ -56,7 +58,7 @@ class DeviceMapperUnitTest {
         mapper.updateEntityFromWriteDto(dto, entity);
 
         assertThat(entity.getId()).isEqualTo(id);
-        assertThat(entity.getGatewayId()).isEqualTo(gatewayId);
+        assertThat(entity.getGateway()).isSameAs(gateway);
         assertThat(entity.getState()).isEqualTo(DeviceState.ON);
         assertThat(entity.getDeviceLevel()).isSameAs(level);
         assertThat(entity.getType()).isEqualTo(DeviceType.SIMPLE_LIGHT);
@@ -91,6 +93,7 @@ class DeviceMapperUnitTest {
 
         DeviceDTO dto = mapper.toDTO(entity);
 
+        assertThat(dto.getGatewayId()).isEqualTo(entity.getGateway().getId());
         assertThat(dto.getLevel()).isEqualTo(40);
         assertThat(dto.getLastNonZeroLevel()).isEqualTo(80);
         assertThat(dto.getState()).isEqualTo(DeviceState.ON);

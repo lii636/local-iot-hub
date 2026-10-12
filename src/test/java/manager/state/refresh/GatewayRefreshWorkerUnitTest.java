@@ -1,11 +1,13 @@
 package manager.state.refresh;
 
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.device.model.DeviceRefreshModel;
@@ -17,7 +19,8 @@ import manager.gateway.client.status.dispatcher.GatewayStatusDispatcher;
 import manager.gateway.model.dto.GatewayConnection;
 import manager.support.TestFixtures;
 
-class GatewayRefreshWorkerMockTest {
+@Tag("unit")
+class GatewayRefreshWorkerUnitTest {
 
     private GatewayStatusDispatcher gatewayStatusDispatcher;
     private DeviceService deviceService;
@@ -26,9 +29,9 @@ class GatewayRefreshWorkerMockTest {
 
     @BeforeEach
     void setUp() {
-        gatewayStatusDispatcher = org.mockito.Mockito.mock(GatewayStatusDispatcher.class);
-        deviceService = org.mockito.Mockito.mock(DeviceService.class);
-        applier = org.mockito.Mockito.mock(PortReadingApplier.class);
+        gatewayStatusDispatcher = mock(GatewayStatusDispatcher.class);
+        deviceService = mock(DeviceService.class);
+        applier = mock(PortReadingApplier.class);
         worker = new GatewayRefreshWorker(gatewayStatusDispatcher, deviceService, applier);
     }
 

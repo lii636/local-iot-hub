@@ -1,26 +1,4 @@
 #!/usr/bin/env bash
-# Shared ops logging library (fullstack logging contract).
-#
-# Centralized tree (gitignored; Compose bind-mounts ./logs → /app/logs):
-#   logs/app/<module>.log   Spring SLF4J via logback-spring.xml
-#                           modules: gateway device control state appliances
-#                                    infrastructure exception other
-#   logs/ops/<name>.log     this library (LOG_MODULE=ops.e2e → logs/ops/e2e.log)
-#   web                     browser DevTools only (VITE_LOG_LEVEL / VITE_LOG_FORMAT)
-#
-# Units are architecture modules, not workflow steps. Raise verbosity with levels:
-#   LOG_LEVEL=TRACE                         ops scripts
-#   logging.level.manager=TRACE             whole Spring app
-#   logging.level.manager.gateway=DEBUG     one app module
-# Dual format: LOG_FORMAT=human|json (CI e2e sets json).
-#
-# Env for this lib:
-#   LOG_MODULE   required before first log, e.g. ops.e2e
-#   LOG_LEVEL    TRACE|DEBUG|INFO|WARN|ERROR  (default INFO)
-#   LOG_FORMAT   human|json                   (default human)
-#   LOG_PATH     root logs dir                (default $ROOT_DIR/logs or ./logs)
-#
-# Every line is appended to the module file and mirrored to stderr.
 
 _log_level_num() {
   case "${1^^}" in
@@ -61,7 +39,6 @@ _log_resolve_path() {
       printf '%s\n' "$root/ops/${module_file}.log"
       ;;
     *)
-      # Fallback: treat whole module as a single file under ops/
       printf '%s\n' "$root/ops/${LOG_MODULE}.log"
       ;;
   esac
@@ -82,7 +59,6 @@ _log_emit() {
   fi
 
   if [[ "${LOG_FORMAT:-human}" == "json" ]]; then
-    # Minimal JSON; message escaped for quotes/backslashes/newlines.
     local escaped
     escaped="$(printf '%s' "$msg" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e ':a;N;$!ba;s/\n/\\n/g')"
     line="$(printf '{"ts":"%s","level":"%s","module":"%s","msg":"%s"}' \

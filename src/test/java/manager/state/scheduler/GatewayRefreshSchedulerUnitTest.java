@@ -5,11 +5,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.state.service.GatewayRefreshService;
 
-class GatewayRefreshSchedulerMockTest {
+@Tag("unit")
+class GatewayRefreshSchedulerUnitTest {
 
     private GatewayRefreshService gatewayRefreshService;
     private GatewayRefreshScheduler scheduler;

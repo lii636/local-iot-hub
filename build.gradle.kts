@@ -40,15 +40,17 @@ dependencies {
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
     testImplementation("org.springframework.security:spring-security-test")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 checkstyle {
-    // Gradle 8.0 defaulted to 9.3; pin a Java 21–capable release explicitly.
     toolVersion = "10.21.4"
-    // Do not set configDirectory to the project root: Gradle then treats the
-    // whole tree as a Checkstyle input and fails with implicit deps on jar/bootJar.
     configFile = file("checkstyle.xml")
     isIgnoreFailures = false
     maxWarnings = 0
@@ -60,6 +62,23 @@ tasks.withType<JavaCompile> {
     options.compilerArgs.add("-Amapstruct.unmappedTargetPolicy=IGNORE")
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
+tasks.named<Test>("test") {
+    useJUnitPlatform {
+        includeTags("unit")
+    }
+}
+
+tasks.register<Test>("integrationTest") {
+    description = "Runs integration tests (Testcontainers Postgres)."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("integration")
+    }
+    shouldRunAfter(tasks.named("test"))
+}
+
+tasks.named("check") {
+    dependsOn(tasks.named("integrationTest"))
 }

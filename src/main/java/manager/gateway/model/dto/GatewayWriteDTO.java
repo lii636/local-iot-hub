@@ -27,9 +27,5 @@ public class GatewayWriteDTO {
     @NotNull
     String credentials;
 
-    /**
-     * Optional on the wire. {@code null} / omitted means {@code false} on create and PUT
-     * (full replace) — it does not preserve the prior value. Use PATCH to change only this flag.
-     */
     Boolean stateUpdatesEnabled;
 }

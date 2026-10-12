@@ -11,11 +11,6 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- * Filter-chain adapter for 401/403. Hands the security exception to MVC so
- * {@link GenericExceptionHandler} can return the shared {@link org.springframework.http.ResponseEntity}
- * contract; Spring performs serialization.
- */
 @Component
 public class SecurityAuthHandlers implements AuthenticationEntryPoint, AccessDeniedHandler {
 

@@ -2,6 +2,7 @@ package manager.state.service;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -20,7 +22,8 @@ import manager.state.refresh.GatewayRefreshGate;
 import manager.state.refresh.GatewayRefreshWorker;
 import manager.support.TestFixtures;
 
-class GatewayRefreshServiceMockTest {
+@Tag("unit")
+class GatewayRefreshServiceUnitTest {
 
     private GatewayService gatewayService;
     private GatewayRefreshGate gate;
@@ -29,9 +32,9 @@ class GatewayRefreshServiceMockTest {
 
     @BeforeEach
     void setUp() {
-        gatewayService = org.mockito.Mockito.mock(GatewayService.class);
-        gate = org.mockito.Mockito.mock(GatewayRefreshGate.class);
-        worker = org.mockito.Mockito.mock(GatewayRefreshWorker.class);
+        gatewayService = mock(GatewayService.class);
+        gate = mock(GatewayRefreshGate.class);
+        worker = mock(GatewayRefreshWorker.class);
         service = new GatewayRefreshService(gatewayService, gate, worker);
     }
 

@@ -40,7 +40,6 @@ function readStoredLocale(): Locale {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
     if (isLocale(stored)) return stored;
   } catch {
-    /* ignore */
   }
   return DEFAULT_LOCALE;
 }
@@ -72,7 +71,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(LOCALE_STORAGE_KEY, next);
     } catch {
-      /* ignore */
     }
     document.documentElement.lang = next;
   }, []);

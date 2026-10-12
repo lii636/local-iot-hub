@@ -6,10 +6,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
 
-/**
- * Owns public vs authenticated HTTP path policy. As a {@link Customizer} bean,
- * Spring Security 7 applies this to {@link HttpSecurity} automatically.
- */
 @Component
 public class ApiAuthorizationSpec
         implements Customizer<
@@ -24,6 +20,8 @@ public class ApiAuthorizationSpec
                 .requestMatchers("/home/**")
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, "/gateways/**")
+                .permitAll()
+                .requestMatchers(HttpMethod.GET, "/inventory")
                 .permitAll()
                 .requestMatchers(HttpMethod.POST, "/gateways/*/devices/lights/**")
                 .permitAll()

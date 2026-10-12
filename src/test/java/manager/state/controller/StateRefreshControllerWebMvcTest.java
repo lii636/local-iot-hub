@@ -4,6 +4,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -30,6 +31,7 @@ import manager.state.service.GatewayRefreshService;
     ApiAuthorizationSpec.class,
     UserMdcFilter.class
 })
+@Tag("unit")
 class StateRefreshControllerWebMvcTest {
 
     @Autowired

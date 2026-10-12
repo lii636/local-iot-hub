@@ -12,10 +12,6 @@ import manager.device.repository.DeviceLevelRepository;
 import manager.device.repository.DeviceRepository;
 import manager.exception.model.ResourceNotFoundException;
 
-/**
- * Internal level persistence for {@link DeviceService}. Entity types stay in this package;
- * cross-package callers use {@link DeviceService#applyLevel}.
- */
 @Service
 @AllArgsConstructor
 @Transactional

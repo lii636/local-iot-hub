@@ -23,6 +23,6 @@ public interface DeviceRepository extends JpaRepository<DeviceEntity, UUID> {
     Optional<DeviceEntity> findByIdAndGatewayId(UUID deviceId, UUID gatewayId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("delete from DeviceEntity d where d.id = :deviceId and d.gatewayId = :gatewayId")
+    @Query("delete from DeviceEntity d where d.id = :deviceId and d.gateway.id = :gatewayId")
     int deleteOneByIdAndGatewayId(@Param("deviceId") UUID deviceId, @Param("gatewayId") UUID gatewayId);
 }

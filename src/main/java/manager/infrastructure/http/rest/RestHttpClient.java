@@ -34,7 +34,8 @@ public class RestHttpClient implements HttpExecutor {
         this.restClient = RestClient.builder().requestFactory(requestFactory).build();
     }
 
-    @Override
+    @SuppressWarnings("null")
+	@Override
     public HttpResponse get(String url) {
         Timer.Sample sample = Timer.start(meterRegistry);
         String outcome = "success";

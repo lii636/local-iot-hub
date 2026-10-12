@@ -3,6 +3,7 @@ package manager.gateway.model.mapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.gateway.model.attributes.Protocol;
@@ -11,6 +12,7 @@ import manager.gateway.model.dto.GatewayWriteDTO;
 import manager.gateway.model.entity.GatewayEntity;
 import manager.support.TestFixtures;
 
+@Tag("unit")
 class GatewayMapperUnitTest {
 
     private GatewayMapper mapper;

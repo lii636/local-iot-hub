@@ -10,23 +10,26 @@ import static org.mockito.Mockito.verify;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import manager.gateway.event.GatewayRefreshClearedEvent;
 import manager.infrastructure.executor.AppExecutor;
 
-class GatewayRefreshGateMockTest {
+@Tag("unit")
+class GatewayRefreshGateUnitTest {
 
     private static final UUID GATEWAY_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
     private GatewayRefreshGate gate;
-    private java.util.concurrent.ExecutorService asyncPool;
+    private ExecutorService asyncPool;
 
     @BeforeEach
     void setUp() {
