@@ -33,7 +33,7 @@ public class LightController {
             @PathVariable UUID deviceId,
             @RequestBody @Valid LightCommandDTO lightCommandDTO) {
         SwitchCommand cmd = switchCommandMapper.toCommand(
-                lightCommandDTO.getSwitchAction(), lightCommandDTO.getBrightness());
+                lightCommandDTO.switchAction(), lightCommandDTO.brightness());
         HttpResponse response =
                 switchControlService.exec(gatewayId, deviceId, cmd, DeviceCategory.LIGHT);
         return ResponseEntity.status(response.statusCode())

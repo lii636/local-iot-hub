@@ -68,8 +68,8 @@ class InventoryServiceUnitTest {
 
         InventoryDTO inventory = service.findAll();
 
-        assertThat(inventory.getGateways()).containsExactly(gatewayDto);
-        assertThat(inventory.getDevices()).containsExactly(deviceDto);
+        assertThat(inventory.gateways()).containsExactly(gatewayDto);
+        assertThat(inventory.devices()).containsExactly(deviceDto);
         verify(gatewayRepository).findAllWithDevices();
     }
 }

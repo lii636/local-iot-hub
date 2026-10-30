@@ -57,7 +57,7 @@ public class GatewayService {
     public GatewayDTO create(GatewayWriteDTO gatewayWriteDTO) {
         GatewayEntity entity = gatewayMapper.toEntity(gatewayWriteDTO);
         GatewayDTO dto = gatewayMapper.toDto(gatewayRepository.save(entity));
-        log.info("Created gateway id={}", dto.getId());
+        log.info("Created gateway id={}", dto.id());
         return dto;
     }
 

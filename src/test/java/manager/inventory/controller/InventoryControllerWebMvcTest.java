@@ -56,7 +56,7 @@ class InventoryControllerWebMvcTest {
         UUID deviceId = UUID.fromString("22222222-2222-2222-2222-222222222222");
         DeviceDTO device = new DeviceDTO(
                 deviceId,
-                gateway.getId(),
+                gateway.id(),
                 DeviceType.DIMMABLE_LIGHT,
                 "dimmer",
                 12,
@@ -71,7 +71,7 @@ class InventoryControllerWebMvcTest {
                 .andExpect(jsonPath("$.gateways[0].name").value("gateway"))
                 .andExpect(jsonPath("$.gateways[0].credentials").doesNotExist())
                 .andExpect(jsonPath("$.devices[0].name").value("dimmer"))
-                .andExpect(jsonPath("$.devices[0].gatewayId").value(gateway.getId().toString()))
+                .andExpect(jsonPath("$.devices[0].gatewayId").value(gateway.id().toString()))
                 .andExpect(jsonPath("$.devices[0].level").value(40))
                 .andExpect(jsonPath("$.devices[0].lastNonZeroLevel").value(80));
     }

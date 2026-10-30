@@ -82,7 +82,6 @@ if [[ -n "$ENV_FILE_ARG" ]]; then
   ENV_FILE="$ENV_FILE_ARG"
 fi
 
-# --- SSH target: re-invoke the same script on the LAN host ---
 if [[ -n "$SSH_TARGET" ]]; then
   if [[ -z "$REMOTE_DIR" ]]; then
     log_error "--ssh requires --remote-dir <path> on the remote host"
@@ -111,7 +110,6 @@ if [[ -n "$SSH_TARGET" ]]; then
   done
 
   log_info "Deploying over SSH target=${SSH_TARGET} remote_dir=${REMOTE_DIR}"
-  # shellcheck disable=SC2029
   ssh -o BatchMode=yes "$SSH_TARGET" "$remote_script"
   exit $?
 fi
@@ -253,7 +251,7 @@ if [[ "$smoke_status" -ne 0 ]]; then
   exit "$smoke_status"
 fi
 log_info "Smoke check ok body=${smoke_body}"
-
+ 
 log_info "Compose service status"
 "${COMPOSE[@]}" ps
 

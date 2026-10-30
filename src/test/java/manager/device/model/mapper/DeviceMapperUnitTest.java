@@ -93,9 +93,9 @@ class DeviceMapperUnitTest {
 
         DeviceDTO dto = mapper.toDTO(entity);
 
-        assertThat(dto.getGatewayId()).isEqualTo(entity.getGateway().getId());
-        assertThat(dto.getLevel()).isEqualTo(40);
-        assertThat(dto.getLastNonZeroLevel()).isEqualTo(80);
-        assertThat(dto.getState()).isEqualTo(DeviceState.ON);
+        assertThat(dto.gatewayId()).isEqualTo(entity.getGateway().getId());
+        assertThat(dto.level()).isEqualTo(40);
+        assertThat(dto.lastNonZeroLevel()).isEqualTo(80);
+        assertThat(dto.state()).isEqualTo(DeviceState.ON);
     }
 }

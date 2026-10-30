@@ -41,7 +41,7 @@ public class DeviceService {
         entity.setState(DeviceState.UNKNOWN);
         DeviceEntity saved = deviceRepository.save(entity);
         DeviceDTO dto = deviceMapper.toDTO(saved);
-        log.info("Created device id={} gatewayId={}", dto.getId(), gatewayId);
+        log.info("Created device id={} gatewayId={}", dto.id(), gatewayId);
         return dto;
     }
 
@@ -71,7 +71,7 @@ public class DeviceService {
     public DeviceControlModel getForControl(UUID gatewayId, UUID deviceId) throws ResourceNotFoundException {
         gatewayService.requireExists(gatewayId);
         DeviceEntity entity = requireByIdAndGateway(deviceId, gatewayId);
-        Protocol protocol = gatewayService.getById(gatewayId).getProtocol();
+        Protocol protocol = gatewayService.getById(gatewayId).protocol();
         return toControlModel(entity, protocol);
     }
 

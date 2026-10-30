@@ -54,8 +54,8 @@ class GatewayMapperUnitTest {
         GatewayDTO blank = mapper.toDto(blankCreds);
         GatewayDTO missing = mapper.toDto(nullCreds);
 
-        assertThat(present.getCredentialsConfigured()).isTrue();
-        assertThat(blank.getCredentialsConfigured()).isFalse();
-        assertThat(missing.getCredentialsConfigured()).isFalse();
+        assertThat(present.credentialsConfigured()).isTrue();
+        assertThat(blank.credentialsConfigured()).isFalse();
+        assertThat(missing.credentialsConfigured()).isFalse();
     }
 }

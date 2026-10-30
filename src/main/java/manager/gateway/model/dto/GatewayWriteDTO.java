@@ -6,26 +6,19 @@ import org.hibernate.validator.constraints.IpAddress;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Null;
-import lombok.Value;
 import manager.gateway.model.attributes.Protocol;
 
-@Value
-public class GatewayWriteDTO {
-    @Null
-    UUID id;
-
-    @NotNull
-    String name;
-
-    @NotNull
-    @IpAddress(type = IpAddress.Type.IPv4)
-    String ipAddress;
-
-    @NotNull
-    Protocol protocol;
-
-    @NotNull
-    String credentials;
-
-    Boolean stateUpdatesEnabled;
-}
+public record GatewayWriteDTO(
+        @Null
+        UUID id,
+        @NotNull
+        String name,
+        @NotNull
+        @IpAddress(type = IpAddress.Type.IPv4)
+        String ipAddress,
+        @NotNull
+        Protocol protocol,
+        @NotNull
+        String credentials,
+        Boolean stateUpdatesEnabled
+) {}
