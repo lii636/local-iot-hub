@@ -60,6 +60,18 @@ ENV_FILE="$(resolve_env_file)"
 log_info "Using env file=${ENV_FILE}"
 COMPOSE=(docker compose --env-file "$ENV_FILE")
 
+env_value() {
+  local key="$1"
+  grep -E "^${key}=" "$ENV_FILE" 2>/dev/null | tail -n1 | cut -d= -f2- || true
+}
+
+ADMIN_USERNAME="$(env_value ADMIN_USERNAME)"
+ADMIN_PASSWORD="$(env_value ADMIN_PASSWORD)"
+if [[ -z "$ADMIN_USERNAME" || -z "$ADMIN_PASSWORD" ]]; then
+  log_error "ADMIN_USERNAME/ADMIN_PASSWORD missing in env file '${ENV_FILE}'."
+  exit 1
+fi
+
 resolve_postman() {
   if [[ -n "${POSTMAN_BIN:-}" && -x "${POSTMAN_BIN}" ]]; then
     printf '%s\n' "$POSTMAN_BIN"
@@ -116,7 +128,9 @@ fi
 
 log_info "Running Postman e2e collection bin=${POSTMAN}"
 set +e
-"$POSTMAN" collection run postman/e2e.collection.json
+"$POSTMAN" collection run postman/e2e.collection.json \
+  --env-var "adminUsername=${ADMIN_USERNAME}" \
+  --env-var "adminPassword=${ADMIN_PASSWORD}"
 status=$?
 set -e
 

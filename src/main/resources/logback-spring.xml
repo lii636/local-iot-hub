@@ -3,7 +3,7 @@
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
     <springProperty name="LOG_PATH" source="logging.file.path" defaultValue="logs"/>
-    <property name="LOG_FORMAT" value="${LOG_FORMAT:-${logging.format:-human}}"/>
+    <property name="LOG_FORMAT" value="${LOG_FORMAT:-${logging.format:-text}}"/>
 
     <if condition='property("LOG_FORMAT").equalsIgnoreCase("json")'>
         <then>

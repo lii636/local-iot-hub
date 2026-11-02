@@ -58,7 +58,7 @@ _log_emit() {
     return 0
   fi
 
-  if [[ "${LOG_FORMAT:-human}" == "json" ]]; then
+  if [[ "${LOG_FORMAT:-text}" == "json" ]]; then
     local escaped
     escaped="$(printf '%s' "$msg" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e ':a;N;$!ba;s/\n/\\n/g')"
     line="$(printf '{"ts":"%s","level":"%s","module":"%s","msg":"%s"}' \

@@ -103,7 +103,7 @@ if [[ -n "$SSH_TARGET" ]]; then
   remote_script+="WAIT_TIMEOUT=$(printf '%q' "$WAIT_TIMEOUT") "
   remote_script+="SMOKE_URL=$(printf '%q' "$SMOKE_URL") "
   remote_script+="LOG_LEVEL=$(printf '%q' "${LOG_LEVEL:-INFO}") "
-  remote_script+="LOG_FORMAT=$(printf '%q' "${LOG_FORMAT:-human}") "
+  remote_script+="LOG_FORMAT=$(printf '%q' "${LOG_FORMAT:-text}") "
   remote_script+="APP_IMAGE=$(printf '%q' "${APP_IMAGE:-}") "
   for arg in "${remote_cmd[@]}"; do
     remote_script+="$(printf '%q' "$arg") "
@@ -219,14 +219,10 @@ set +e
 pull_status=$?
 set -e
 if [[ "$pull_status" -ne 0 ]]; then
-  if docker image inspect "$APP_IMAGE" >/dev/null 2>&1; then
-    log_warn "Compose pull failed exit=${pull_status}; APP_IMAGE already present locally, continuing"
-  else
-    log_error "Compose pull failed exit=${pull_status} and APP_IMAGE is not available locally"
-    log_error "For a private GHCR package, run: docker login ghcr.io  (or set GHCR_USER and GHCR_TOKEN)"
-    dump_diagnostics
-    exit "$pull_status"
-  fi
+  log_error "Compose pull failed exit=${pull_status}"
+  log_error "For a private GHCR package, run: docker login ghcr.io  (or set GHCR_USER and GHCR_TOKEN)"
+  dump_diagnostics
+  exit "$pull_status"
 fi
 
 log_info "Starting Compose stack env=${ENV_FILE} wait_timeout=${WAIT_TIMEOUT}s (no-build)"
