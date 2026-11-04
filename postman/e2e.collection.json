@@ -2,7 +2,6 @@
   "info": {
     "_postman_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
     "name": "Smart Home Manager E2E",
-    "description": "Thin CRUD e2e against the Compose stack (nginx → app → Postgres). Organized by entity. Mutations use HTTP Basic (ADMIN_*).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
