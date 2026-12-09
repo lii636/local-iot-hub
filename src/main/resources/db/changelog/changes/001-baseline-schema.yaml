@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: 001-create-gateways
-      author: smart-home-manager
+      author: local-iot-hub
       preConditions:
         onFail: MARK_RAN
         not:
@@ -35,7 +35,7 @@ databaseChangeLog:
 
   - changeSet:
       id: 001-create-devices
-      author: smart-home-manager
+      author: local-iot-hub
       preConditions:
         onFail: MARK_RAN
         not:
@@ -78,7 +78,7 @@ databaseChangeLog:
 
   - changeSet:
       id: 001-create-device-level
-      author: smart-home-manager
+      author: local-iot-hub
       preConditions:
         onFail: MARK_RAN
         not:

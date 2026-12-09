@@ -5,11 +5,11 @@ build/
 !**/src/test/**/build/
 .kotlin
 
+### Editor local history ###
+.history/
+
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -51,5 +51,5 @@ src/main/resources/static/home/
 .env*
 !.env.example
 
-### Runtime logs (centralized module tree: logs/app/*, logs/ops/*)
+### Runtime logs
 logs/

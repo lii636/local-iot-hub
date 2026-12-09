@@ -11,7 +11,7 @@ WAIT_TIMEOUT="${WAIT_TIMEOUT:-300}"
 SMOKE_URL="${SMOKE_URL:-http://127.0.0.1/actuator/health}"
 REQUIRED_ENV_KEYS=(POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD ADMIN_USERNAME ADMIN_PASSWORD)
 
-DEFAULT_IMAGE_REPO="ghcr.io/lii636/smart-home-manager-dev"
+DEFAULT_IMAGE_REPO="ghcr.io/lii636/local-iot-hub"
 
 TAG=""
 SSH_TARGET=""
@@ -28,7 +28,7 @@ Deploy the Compose stack from a published app image (no local rebuild).
 
 Options:
   --tag <sha>           Image tag (commit SHA). Sets
-                        APP_IMAGE=ghcr.io/lii636/smart-home-manager-dev:<sha>
+                        APP_IMAGE=ghcr.io/lii636/local-iot-hub:<sha>
   --ssh <user@host>     Run this script on a remote LAN host over SSH
   --remote-dir <path>   Project directory on the remote host (required with --ssh)
   --env-file <path>     Compose env file (default: resolve .env / .env.example)
@@ -173,7 +173,7 @@ resolve_app_image() {
     printf '%s\n' "$APP_IMAGE"
     return 0
   fi
-  log_error "Set --tag <sha> or APP_IMAGE to a registry image (not smart-home-manager:local)."
+  log_error "Set --tag <sha> or APP_IMAGE to a registry image (not local-iot-hub:local)."
   exit 1
 }
 
@@ -204,7 +204,7 @@ export APP_IMAGE
 APP_IMAGE="$(resolve_app_image)"
 log_info "Using APP_IMAGE=${APP_IMAGE}"
 
-if [[ "$APP_IMAGE" == "smart-home-manager:local" ]]; then
+if [[ "$APP_IMAGE" == "local-iot-hub:local" ]]; then
   log_error "Refusing to deploy the local default image name. Pass --tag or a registry APP_IMAGE."
   exit 1
 fi

@@ -202,7 +202,7 @@ class GatewayServiceUnitTest {
     private static GatewayWriteDTO writeDto(Boolean stateUpdatesEnabled) {
         return new GatewayWriteDTO(
                 null,
-                "main",
+                "gateway",
                 "10.0.0.1",
                 Protocol.MEGA_D,
                 "sec",

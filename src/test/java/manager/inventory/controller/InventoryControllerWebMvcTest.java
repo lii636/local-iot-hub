@@ -59,7 +59,7 @@ class InventoryControllerWebMvcTest {
                 gateway.id(),
                 DeviceType.DIMMABLE_LIGHT,
                 "dimmer",
-                12,
+                2,
                 "room",
                 DeviceState.ON,
                 40,

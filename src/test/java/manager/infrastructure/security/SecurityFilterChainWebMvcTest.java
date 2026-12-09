@@ -97,7 +97,7 @@ class SecurityFilterChainWebMvcTest {
                 GATEWAY_ID,
                 DeviceType.SIMPLE_LIGHT,
                 "light",
-                11,
+                1,
                 "room",
                 DeviceState.UNKNOWN,
                 null,

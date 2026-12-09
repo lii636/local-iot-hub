@@ -1,5 +1,5 @@
 export const en = {
-  brand: 'Smart Home Manager',
+  brand: 'Local IoT Hub',
   nav: {
     main: 'Main',
     home: 'Home',

@@ -56,7 +56,7 @@ class InventoryServiceUnitTest {
                 gateway.getId(),
                 DeviceType.DIMMABLE_LIGHT,
                 "dimmer",
-                12,
+                2,
                 "room",
                 DeviceState.UNKNOWN,
                 40,

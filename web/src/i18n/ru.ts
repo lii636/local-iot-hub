@@ -1,7 +1,7 @@
 import type { MessageTree } from './en';
 
 export const ru: MessageTree = {
-  brand: 'Умный дом',
+  brand: 'Local IoT Hub',
   nav: {
     main: 'Главная навигация',
     home: 'Главная',

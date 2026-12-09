@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
   pull_request:
 
 jobs:
@@ -67,7 +67,7 @@ jobs:
           if [ "$EVENT" = "pull_request" ] && [ "$SAME_REPO" = "true" ]; then
             publish=1
             sha="$HEAD_SHA"
-          elif [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/master" ]; then
+          elif [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/main" ] || [ "$REF" = "refs/heads/master" ]; }; then
             publish=1
           fi
           echo "image=${image}" >> "$GITHUB_OUTPUT"
@@ -75,7 +75,7 @@ jobs:
           {
             echo "tags<<EOF"
             echo "${image}:${sha}"
-            if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/master" ]; then
+            if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/main" ] || [ "$REF" = "refs/heads/master" ]; }; then
               echo "${image}:latest"
             fi
             echo "EOF"

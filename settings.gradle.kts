@@ -1,1 +1,1 @@
-rootProject.name = "Smart-Home-Manager"
+rootProject.name = "local-iot-hub"

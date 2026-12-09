@@ -36,7 +36,7 @@ class DeviceMapperUnitTest {
 
         assertThat(entity.getType()).isEqualTo(DeviceType.DIMMABLE_LIGHT);
         assertThat(entity.getName()).isEqualTo("dimmer");
-        assertThat(entity.getPort()).isEqualTo(12);
+        assertThat(entity.getPort()).isEqualTo(2);
         assertThat(entity.getRoom()).isEqualTo("room");
         assertThat(entity.getGateway()).isNull();
         assertThat(entity.getState()).isNull();
@@ -77,7 +77,7 @@ class DeviceMapperUnitTest {
 
         assertThat(entity.getName()).isEqualTo("renamed");
         assertThat(entity.getType()).isEqualTo(DeviceType.SIMPLE_LIGHT);
-        assertThat(entity.getPort()).isEqualTo(11);
+        assertThat(entity.getPort()).isEqualTo(1);
         assertThat(entity.getRoom()).isEqualTo("room");
         assertThat(entity.getState()).isEqualTo(DeviceState.OFF);
     }
