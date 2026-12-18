@@ -20,7 +20,7 @@ Local IoT Hub provides a common interface for managing local IoT devices on a tr
 - PostgreSQL, Liquibase
 - Docker, Docker Compose, Nginx
 - GitHub Actions CI
-- JUnit 5, Mockito, Testcontainers
+- JUnit 5, Mockito, Testcontainers, Postman
 
 ## Setup
 
@@ -70,7 +70,7 @@ Steps 1–4 cover control, step 5 is the sync extension point.
 
 ## Testing
 
-The suite is a full testing pyramid: fast unit tests, Spring MVC tests, and PostgreSQL integration tests via Testcontainers.
+The suite is a full testing pyramid: fast unit tests, Spring MVC tests, PostgreSQL integration tests via Testcontainers, and e2e via Postman.
 
 Run unit and MVC tests:
 
@@ -82,6 +82,12 @@ Run all checks, including Checkstyle and PostgreSQL integration tests (requires 
 
 ```bash
 ./gradlew check
+```
+
+Run e2e (requires Docker and the Postman CLI):
+
+```bash
+./scripts/compose-e2e.sh
 ```
 
 ## Security
