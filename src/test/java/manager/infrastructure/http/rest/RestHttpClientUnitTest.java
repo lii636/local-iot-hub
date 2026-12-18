@@ -14,8 +14,6 @@ import org.junit.jupiter.api.Test;
 
 import manager.infrastructure.http.HttpResponse;
 
-import io.micrometer.core.instrument.Timer;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 
@@ -36,77 +34,47 @@ class RestHttpClientUnitTest {
     }
 
     @Test
-    void get_2xx_returnsResponseAndRecordsSuccessTimer() {
+    void get_2xx_returnsResponse() {
         server.enqueue(new MockResponse().setResponseCode(200).setBody("OFF;ON"));
 
-        SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        RestHttpClient client = new RestHttpClient(registry, Duration.ofSeconds(2), Duration.ofSeconds(2));
+        RestHttpClient client = new RestHttpClient(Duration.ofSeconds(2), Duration.ofSeconds(2));
 
         HttpResponse response = client.get(server.url("/ok").toString());
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).isEqualTo("OFF;ON");
-        Timer timer = registry.find("http.client.requests")
-                .tag("client", "rest")
-                .tag("outcome", "success")
-                .timer();
-        assertThat(timer).isNotNull();
-        assertThat(timer.count()).isEqualTo(1);
     }
 
     @Test
     void get_4xx_returnsHttpResponseWithStatus() {
         server.enqueue(new MockResponse().setResponseCode(404).setBody("denied"));
 
-        SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        RestHttpClient client = new RestHttpClient(registry, Duration.ofSeconds(2), Duration.ofSeconds(2));
+        RestHttpClient client = new RestHttpClient(Duration.ofSeconds(2), Duration.ofSeconds(2));
 
         HttpResponse response = client.get(server.url("/fail").toString());
 
         assertThat(response.statusCode()).isEqualTo(404);
         assertThat(response.body()).isEqualTo("denied");
-        Timer timer = registry.find("http.client.requests")
-                .tag("client", "rest")
-                .tag("outcome", "success")
-                .timer();
-        assertThat(timer).isNotNull();
-        assertThat(timer.count()).isEqualTo(1);
     }
 
     @Test
-    void get_unreachableHost_recordsErrorTimer() {
-        SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        RestHttpClient client = new RestHttpClient(registry, Duration.ofMillis(200), Duration.ofMillis(200));
+    void get_unreachableHost_throws() {
+        RestHttpClient client = new RestHttpClient(Duration.ofMillis(200), Duration.ofMillis(200));
 
         assertThatThrownBy(() -> client.get("http://127.0.0.1:1/"))
                 .isInstanceOf(RuntimeException.class);
-
-        Timer timer = registry.find("http.client.requests")
-                .tag("client", "rest")
-                .tag("outcome", "error")
-                .timer();
-        assertThat(timer).isNotNull();
-        assertThat(timer.count()).isEqualTo(1);
     }
 
     @Test
-    void get_readTimeout_recordsErrorTimer() {
+    void get_readTimeout_throws() {
         server.enqueue(new MockResponse()
                 .setResponseCode(200)
                 .setBody("slow")
                 .setBodyDelay(2, TimeUnit.SECONDS));
 
-        SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        RestHttpClient client = new RestHttpClient(registry, Duration.ofMillis(200), Duration.ofMillis(200));
+        RestHttpClient client = new RestHttpClient(Duration.ofMillis(200), Duration.ofMillis(200));
 
         assertThatThrownBy(() -> client.get(server.url("/slow").toString()))
                 .isInstanceOf(RuntimeException.class);
-
-        Timer timer = registry.find("http.client.requests")
-                .tag("client", "rest")
-                .tag("outcome", "error")
-                .timer();
-        assertThat(timer).isNotNull();
-        assertThat(timer.count()).isEqualTo(1);
     }
 }

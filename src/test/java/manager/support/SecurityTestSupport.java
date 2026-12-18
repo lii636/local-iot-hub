@@ -15,4 +15,8 @@ public final class SecurityTestSupport {
     public static RequestPostProcessor adminBasic() {
         return httpBasic(ADMIN_USERNAME, ADMIN_PASSWORD);
     }
+
+    public static RequestPostProcessor badBasic() {
+        return httpBasic(ADMIN_USERNAME, "wrong-password");
+    }
 }

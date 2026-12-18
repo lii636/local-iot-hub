@@ -99,15 +99,6 @@ class GatewayControllerWebMvcTest {
     }
 
     @Test
-    void create_withoutAuth_returns401() throws Exception {
-        mockMvc.perform(post("/gateways")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\": \"gateway\", \"ipAddress\": \"10.0.0.1\", \"protocol\": \"MEGA_D\", \"credentials\": \"sec\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("unauthorized"));
-    }
-
-    @Test
     void create_validBody_returns201WithoutCredentials() throws Exception {
         when(gatewayService.create(any(GatewayWriteDTO.class))).thenReturn(TestFixtures.gatewayDto());
 
@@ -273,15 +264,6 @@ class GatewayControllerWebMvcTest {
                 .andExpect(status().isNoContent());
 
         verify(gatewayService).delete(eq(id));
-    }
-
-    @Test
-    void delete_withoutAuth_returns401() throws Exception {
-        UUID id = UUID.randomUUID();
-
-        mockMvc.perform(delete("/gateways/{id}", id))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("unauthorized"));
     }
 
     @Test

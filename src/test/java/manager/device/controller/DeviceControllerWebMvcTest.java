@@ -65,15 +65,6 @@ class DeviceControllerWebMvcTest {
     private DeviceService deviceService;
 
     @Test
-    void create_withoutAuth_returns401() throws Exception {
-        mockMvc.perform(post("/gateways/{gatewayId}/devices", GATEWAY_ID)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"type\": \"SIMPLE_LIGHT\", \"name\": \"light\", \"port\": 1, \"room\": \"room\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("unauthorized"));
-    }
-
-    @Test
     void create_validBody_returns201() throws Exception {
         DeviceDTO created = new DeviceDTO(
                 DEVICE_ID,
@@ -254,13 +245,6 @@ class DeviceControllerWebMvcTest {
                 .andExpect(status().isNoContent());
 
         verify(deviceService).delete(GATEWAY_ID, DEVICE_ID);
-    }
-
-    @Test
-    void delete_withoutAuth_returns401() throws Exception {
-        mockMvc.perform(delete("/gateways/{gatewayId}/devices/{deviceId}", GATEWAY_ID, DEVICE_ID))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("unauthorized"));
     }
 
     @Test

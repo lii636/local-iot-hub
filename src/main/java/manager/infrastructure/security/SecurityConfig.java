@@ -3,7 +3,6 @@ package manager.infrastructure.security;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,6 +23,10 @@ public class SecurityConfig {
         return registration;
     }
 
+    /**
+     * Path policy comes from {@link ApiAuthorizationSpec}, applied automatically as a
+     * top-level {@code Customizer} bean by Spring Security's {@code HttpSecurity} factory.
+     */
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -33,7 +36,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .httpBasic(Customizer.withDefaults())
+                .httpBasic(basic -> basic.authenticationEntryPoint(securityHandlers))
                 .exceptionHandling(
                         exceptions ->
                                 exceptions

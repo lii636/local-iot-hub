@@ -10,8 +10,6 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
 import lombok.extern.slf4j.Slf4j;
 import manager.infrastructure.http.HttpExecutor;
 import manager.infrastructure.http.HttpResponse;
@@ -20,14 +18,11 @@ import manager.infrastructure.http.HttpResponse;
 @Component
 public class RestHttpClient implements HttpExecutor {
 
-    private final MeterRegistry meterRegistry;
     private final RestClient restClient;
 
     public RestHttpClient(
-            MeterRegistry meterRegistry,
             @Value("${app.http.connect-timeout:5s}") Duration connectTimeout,
             @Value("${app.http.read-timeout:10s}") Duration readTimeout) {
-        this.meterRegistry = meterRegistry;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(connectTimeout);
         requestFactory.setReadTimeout(readTimeout);
@@ -37,8 +32,6 @@ public class RestHttpClient implements HttpExecutor {
     @SuppressWarnings("null")
     @Override
     public HttpResponse get(String url) {
-        Timer.Sample sample = Timer.start(meterRegistry);
-        String outcome = "success";
         String host = safeHost(url);
         try {
             log.debug("Outbound GET host={}", host);
@@ -50,15 +43,8 @@ public class RestHttpClient implements HttpExecutor {
             log.debug("Outbound GET host={} status={}", host, response.getStatusCode().value());
             return new HttpResponse(response.getStatusCode().value(), response.getBody());
         } catch (RuntimeException e) {
-            outcome = "error";
             log.warn("Outbound GET failed host={}", host, e);
             throw e;
-        } finally {
-            sample.stop(Timer.builder("http.client.requests")
-                    .description("Outbound HTTP requests")
-                    .tag("client", "rest")
-                    .tag("outcome", outcome)
-                    .register(meterRegistry));
         }
     }
 
